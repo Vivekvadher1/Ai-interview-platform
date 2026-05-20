@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useState } from "react";
-import { loginUser } from "../../services/authServices";
+import { loginUser } from "../../services/authService";
 import Button from "../../components/ui/Button";
 
 
