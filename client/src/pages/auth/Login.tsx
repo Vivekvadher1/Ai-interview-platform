@@ -1,16 +1,44 @@
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import { useState } from "react";
+import { loginUser } from "../../services/authServices";
+import Button from "../../components/ui/Button";
+
 
 const Login = () => {
 
-    const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-    const {login} = useAuth();
+  const navigate = useNavigate();
 
-    const handleLogin = () => {
-        login("vivek@example.com");
-        navigate("/");
+  const { login } = useAuth();
+
+  const handleLogin = async (
+    e: React.FormEvent<HTMLFormElement>
+  ) => {
+    e.preventDefault();
+
+    console.log("Login button clicked");
+    try {
+      const data =
+        await loginUser(
+          email,
+          password
+        );
+
+      console.log(data);
+
+      login(
+        data.token,
+        data.user
+      );
+
+      navigate("/");
+    } catch (error) {
+      console.log(error);
     }
+  };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
@@ -19,26 +47,36 @@ const Login = () => {
           Login
         </h1>
 
-        <form className="space-y-4">
+        <form className="space-y-4"
+          onSubmit={handleLogin}>
           <input
+            value={email}
+
+            onChange={(e) =>
+              setEmail(e.target.value)
+            }
+            required
             type="email"
             placeholder="Email"
             className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 outline-none"
           />
 
           <input
+            value={password}
+
+            onChange={(e) =>
+              setPassword(e.target.value)
+            }
+            required
             type="password"
             placeholder="Password"
             className="w-full p-3 rounded-xl bg-slate-800 border border-slate-700 outline-none"
           />
 
-          <button
-            className="w-full bg-violet-600 hover:bg-violet-500 transition p-3 rounded-xl font-semibold"
-            type="button"
-            onClick={handleLogin}
-          >
-            Login
-          </button>
+          <Button
+            type="submit"
+            label="Login"
+          />
         </form>
       </div>
     </div>

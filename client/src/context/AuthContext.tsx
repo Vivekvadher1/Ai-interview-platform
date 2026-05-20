@@ -8,7 +8,7 @@ interface User {
 interface AuthContextType {
   user: User | null;
 
-  login: (email: string) => void;
+  login: (token: string, userData: User) => void;
 
   logout: () => void;
 }
@@ -16,13 +16,29 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] =
+    useState<User | null>(() => {
+      const storedUser =
+        localStorage.getItem("user");
 
-  const login = (email: string) => {
-    setUser({ email });
+      return storedUser
+        ? JSON.parse(storedUser)
+        : null;
+    });
+
+  const login = (token: string, userData: User) => {
+    localStorage.setItem("token", token);
+
+    localStorage.setItem("user", JSON.stringify(userData));
+
+    setUser(userData);
   };
 
   const logout = () => {
+    localStorage.removeItem("token");
+
+    localStorage.removeItem("user");
+
     setUser(null);
   };
 

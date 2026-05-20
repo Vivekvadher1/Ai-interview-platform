@@ -8,9 +8,7 @@ const Navbar = () => {
             </h1>
 
             <div className="flex items-center gap-4">
-                <Button>
-                    Login
-                </Button>
+                <Button label="Login" />
             </div>
         </header>
     );
