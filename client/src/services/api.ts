@@ -14,12 +14,17 @@ api.interceptors.request.use(
         "token"
       );
 
+          console.log("TOKEN:", token);  // Test
     if (token) {
       config.headers.Authorization =
         `Bearer ${token}`;
     }
 
     return config;
+  },
+
+  (error) => {
+    return Promise.reject(error);
   }
 );
 
