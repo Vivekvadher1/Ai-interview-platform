@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { getInterviews } from "../../services/interviewService";
-import DashboardLayout from "../../components/layout/DashboardLayout";
+
 import InterviewCard from "../../components/interview/InterviewCard";
+import { useNavigate } from "react-router-dom";
+import Button from "../../components/ui/Button";
 
 interface Interview {
   _id: string;
@@ -16,10 +18,13 @@ interface Interview {
   technologies: string[];
 
   createdAt: string;
+  
 }
 
 function Dashboard() {
   const [interviews, setInterviews] = useState<Interview[]>([]);
+
+  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchInterviews = async () => {
@@ -36,30 +41,65 @@ function Dashboard() {
   }, []);
 
   return (
-    <DashboardLayout>
-      <div className="space-y-6">
-        {/* PAGE HEADER */}
 
-        <div className="flex items-center justify-between">
-          <h1 className="text-4xl font-bold">Interviews</h1>
-        </div>
+    <div className="space-y-6">
+      {/* PAGE HEADER */}
 
-        {/* INTERVIEW GRID */}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          {interviews.map((interview) => (
-            <InterviewCard
-              key={interview._id}
-              role={interview.role}
-              difficulty={interview.difficulty}
-              experience={interview.experience}
-              technologies={interview.technologies}
-              createdAt={interview.createdAt}
-            />
-          ))}
-        </div>
+      <div className="flex items-center justify-between">
+        <h1 className="text-4xl font-bold">
+          Interviews
+        </h1>
       </div>
-    </DashboardLayout>
+
+      {/* INTERVIEW GRID */}
+
+      {interviews.length === 0 ?
+        (
+          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-14 text-center flex flex-col items-center justify-center">
+
+            {/* ICON */}
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-600 to-fuchsia-500 flex items-center justify-center text-3xl mb-6 shadow-lg shadow-violet-500/20">
+              🎤
+            </div>
+
+            {/* TITLE */}
+            <h2 className="text-3xl font-bold mb-3">
+              No Interviews Yet
+            </h2>
+
+            {/* DESCRIPTION */}
+            <p className="text-slate-400 max-w-md mb-8 leading-relaxed">
+              Create your first AI-powered mock interview and start practicing with real-world technical questions.
+            </p>
+
+            {/* BUTTON */}
+            <Button
+              label="Create New Interview"
+              onClick={() =>
+                navigate("/interview")
+              }
+            />
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            {interviews.map((interview) => (
+              <InterviewCard
+                id={interview._id}
+                key={interview._id}
+                role={interview.role}
+                difficulty={interview.difficulty}
+                experience={interview.experience}
+                technologies={interview.technologies}
+                createdAt={interview.createdAt}
+              />
+            ))}
+          </div>
+        )
+      }
+
+
+    </div>
+
   );
 }
 

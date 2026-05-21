@@ -1,3 +1,5 @@
+import { useNavigate } from "react-router-dom";
+
 interface InterviewCardProps {
   role: string;
 
@@ -8,9 +10,13 @@ interface InterviewCardProps {
   technologies: string[];
 
   createdAt: string;
+
+  id: string;
 }
+ 
 
 const InterviewCard = ({
+  id,
   role,
   difficulty,
   experience,
@@ -18,8 +24,14 @@ const InterviewCard = ({
   createdAt,
 }: InterviewCardProps) => {
 
+const navigate = useNavigate();
+
   return (
-    <div className="bg-slate-900 border border-slate-800 rounded-2xl p-6 hover:border-violet-500 transition">
+    <div onClick={() => navigate(
+      `/interviews/${id}`
+    )}
+    
+    className="bg-slate-900 border border-slate-800 rounded-2xl p-6 hover:border-violet-500 transition">
 
       {/* TOP */}
 

@@ -6,11 +6,12 @@ import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
 
 import Dashboard from "../pages/dashboard/Dashboard";
-import Interview from "../pages/interview/Interview";
+import Interview from "../pages/interview/CreateInterview";
 import Analytics from "../pages/analytics/Analytics";
 import Settings from "../pages/settings/Settings";
 import Coding from "../pages/coding/Coding";
 import ProtectedRoute from "./ProtectedRoute";
+import InterviewDetails from "../pages/interview/InterviewDetails";
 
 const AppRoutes = () => {
     return (
@@ -78,6 +79,19 @@ const AppRoutes = () => {
                         </ProtectedRoute>
                     }
                 />
+
+                <Route
+                    path="/interviews/:id"
+                    element={
+                        <ProtectedRoute>
+                            <DashboardLayout>
+                                <InterviewDetails />
+                            </DashboardLayout>
+                        </ProtectedRoute>
+                    }
+                />
+
+
             </Routes>
         </BrowserRouter>
     );

@@ -27,6 +27,10 @@ const Login = () => {
           password
         );
 
+      if (!email.trim() || !password.trim()) {
+        return;
+      }
+
       console.log(data);
 
       login(
@@ -41,6 +45,8 @@ const Login = () => {
   };
 
   return (
+
+
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white">
       <div className="w-full max-w-md bg-slate-900 p-8 rounded-2xl border border-slate-800">
         <h1 className="text-3xl font-bold mb-6">
@@ -76,6 +82,7 @@ const Login = () => {
           <Button
             type="submit"
             label="Login"
+
           />
         </form>
       </div>

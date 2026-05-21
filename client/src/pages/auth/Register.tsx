@@ -83,7 +83,11 @@ const Register = () => {
 
           {/* BUTTON */}
 
-          <Button type="submit" label="Register" />
+          <Button
+            type="submit"
+            label="Register"
+           
+          />
         </form>
       </div>
     </div>

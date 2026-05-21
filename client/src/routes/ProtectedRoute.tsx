@@ -11,10 +11,12 @@ const ProtectedRoute = ({
 }: ProtectedRouteProps) => {
   const { user } = useAuth();
 
+  // Not authenticated
   if (!user) {
     return <Navigate to="/login" replace />;
   }
 
+  // Authenticated
   return children;
 };
 

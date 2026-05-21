@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { createInterview } from "../../services/interviewService";
 import Button from "../../components/ui/Button";
 
-const Interview = () => {
+const CreateInterview  = () => {
   const [role, setRole] = useState("");
   const [experience, setExperience] = useState(0);
   const [difficulty, setDifficulty] = useState("Medium");
@@ -13,7 +13,7 @@ const Interview = () => {
   const navigate = useNavigate();
 
   // Submit handler
-  const handleInterview = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateInterview  = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       const techArray = technologies
@@ -42,7 +42,7 @@ const Interview = () => {
         <h1 className="text-3xl font-bold mb-8">Create Interview</h1>
 
         {/* Form */}
-        <form onSubmit={handleInterview} className="space-y-6">
+        <form onSubmit={handleCreateInterview } className="space-y-6">
           {/* Role */}
           <div>
             <label className="block mb-2 text-sm text-slate-300">Role</label>
@@ -119,4 +119,4 @@ const Interview = () => {
   );
 };
 
-export default Interview;
+export default CreateInterview ;
