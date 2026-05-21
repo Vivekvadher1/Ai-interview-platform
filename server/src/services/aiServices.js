@@ -57,27 +57,21 @@
 //     generateQuestions,
 // };
 
-const OpenAI =
-    require("openai");
+const OpenAI = require("openai");
 
-const client =
-    new OpenAI({
-        apiKey:
-            process.env.GROQ_API_KEY,
+const client = new OpenAI({
+  apiKey: process.env.GROQ_API_KEY,
 
-        baseURL:
-            "https://api.groq.com/openai/v1",
-    });
+  baseURL: "https://api.groq.com/openai/v1",
+});
 
-const generateQuestions =
-    async ({
-        role,
-        experience,
-        difficulty,
-        technologies,
-    }) => {
-
-        const prompt = `
+const generateQuestions = async ({
+  role,
+  experience,
+  difficulty,
+  technologies,
+}) => {
+  const prompt = `
 Generate 5 technical interview questions.
 
 Role: ${role}
@@ -88,27 +82,22 @@ Technologies: ${technologies.join(", ")}
 Return only questions.
 `;
 
-        const response =
-            await client.chat.completions.create({
-                model:
-                    "llama-3.3-70b-versatile",
+  const response = await client.chat.completions.create({
+    model: "llama-3.3-70b-versatile",
 
-                messages: [
-                    {
-                        role: "user",
-                        content: prompt,
-                    },
-                ],
+    messages: [
+      {
+        role: "user",
+        content: prompt,
+      },
+    ],
 
-                temperature: 0.7,
-            });
+    temperature: 0.7,
+  });
 
-        return response
-            .choices[0]
-            .message
-            .content;
-    };
+  return response.choices[0].message.content;
+};
 
 module.exports = {
-    generateQuestions,
+  generateQuestions,
 };

@@ -1,80 +1,55 @@
 const Interview = require("../models/Interview");
+const asyncHandler = require("../utils/asynHandler");
 
-const createInterview = async (req, res) => {
-  try {
-    const { role, experience, difficulty, technologies } = req.body;
+const createInterview = asyncHandler(async (req, res) => {
+  const { role, experience, difficulty, technologies } = req.body;
 
-    if (!role || !experience || !difficulty) {
-      return res.status(400).json({
-        message: "All fields are required",
-      });
-    }
+  if (!role || !experience || !difficulty) {
+    res.status(400);
 
-    const interview = await Interview.create({
-      user: req.user._id,
-      role,
-      experience,
-      difficulty,
-      technologies,
-    });
-
-    res.status(201).json(interview);
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      message: "Server Error",
-    });
+    throw new Error("All fields are required");
   }
-};
 
-const getInterviews = async (req, res) => {
-  try {
-    const interviews = await Interview.find({
-      user: req.user._id,
-    })
-      .populate("user", "name email")
+  const interview = await Interview.create({
+    user: req.user._id,
+    role,
+    experience,
+    difficulty,
+    technologies,
+  });
 
-      .sort({
-        createdAt: -1,
-      });
+  res.status(201).json(interview);
+});
 
-    res.json(interviews);
-  } catch (error) {
-    console.log(error);
+const getInterviews = asyncHandler(async (req, res) => {
+  const interviews = await Interview.find({
+    user: req.user._id,
+  })
+    .populate("user", "name email")
 
-    res.status(500).json({
-      message: "Server Error",
+    .sort({
+      createdAt: -1,
     });
+
+  res.json(interviews);
+});
+
+const getInterviewById = asyncHandler(async (req, res) => {
+  const interview = await Interview.findById(req.params.id);
+
+  if (!interview) {
+    return res.status(404);
+    throw new Error("Interview id not scheduled");
   }
-};
 
-const getInterviewById = async (req, res) => {
-  try {
-    const interview = await Interview.findById(req.params.id);
-
-    if (!interview) {
-      return res.status(404).json({
-        message: "Interview not found",
-      });
-    }
-
-    // Security Check
-    if (interview.user.toString() !== req.user._id.toString()) {
-      return res.status(401).json({
-        message: " Not Authorized",
-      });
-    }
-
-    res.json(interview);
-  } catch (error) {
-    console.log(error);
-
-    res.status(500).json({
-      message: "Sever Error",
-    });
+  // Security Check
+  if (interview.user.toString() !== req.user._id.toString()) {
+    return res.status(401);
+    throw new Error("Not Authorized");
   }
-};
+
+  res.json(interview);
+});
 
 module.exports = {
   createInterview,

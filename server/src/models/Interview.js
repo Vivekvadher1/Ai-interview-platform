@@ -38,11 +38,10 @@ const interviewSchema =
         required: true,
       },
 
-      technologies: [
-        {
-          type: String,
-        },
-      ],
+      technologies: {
+        type: [String],
+        default : [],
+      }
     },
     {
       timestamps: true,
