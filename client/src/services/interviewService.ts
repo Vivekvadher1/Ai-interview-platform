@@ -1,23 +1,31 @@
 import api from "./api";
 
 export const createInterview =
-  async (
-    interviewData: {
-      role: string;
+    async (
+        interviewData: {
+            role: string;
 
-      experience: number;
+            experience: number;
 
-      difficulty: string;
+            difficulty: string;
 
-      technologies: string[];
-    }
-  ) => {
+            technologies: string[];
+        }
+    ) => {
 
-    const response =
-      await api.post(
-        "/interviews",
-        interviewData
-      );
+        const response =
+            await api.post(
+                "/interviews",
+                interviewData
+            );
+
+        return response.data;
+    };
+
+export const getInterviews = async () => {
+    const response = await api.get(
+        "/intervies"
+    );
 
     return response.data;
-  };
+}

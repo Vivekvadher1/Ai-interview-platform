@@ -37,6 +37,12 @@ const Navbar = () => {
                         className="!w-auto"
                     />
                 )}
+                <Button
+                    label="New Interview"
+                    onClick={() =>
+                        navigate("/interview")
+                    }
+                />
             </div>
         </header>
     );
