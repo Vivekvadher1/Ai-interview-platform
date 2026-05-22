@@ -3,21 +3,32 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DashboardLayout from "../components/layout/DashboardLayout";
 
 import Login from "../pages/auth/Login";
+
 import Register from "../pages/auth/Register";
 
+import Home from "../pages/home/Home";
+
 import Dashboard from "../pages/dashboard/Dashboard";
+
 import Interview from "../pages/interview/CreateInterview";
-import Analytics from "../pages/analytics/Analytics";
-import Settings from "../pages/settings/Settings";
-import Coding from "../pages/coding/Coding";
-import ProtectedRoute from "./ProtectedRoute";
+
 import InterviewDetails from "../pages/interview/InterviewDetails";
+
+import Analytics from "../pages/analytics/Analytics";
+
+import Settings from "../pages/settings/Settings";
+
+import Coding from "../pages/coding/Coding";
+
+import ProtectedRoute from "./ProtectedRoute";
 
 const AppRoutes = () => {
     return (
         <BrowserRouter>
             <Routes>
                 {/* Public Routes */}
+
+                <Route path="/" element={<Home />} />
 
                 <Route path="/login" element={<Login />} />
 
@@ -26,71 +37,25 @@ const AppRoutes = () => {
                 {/* Protected Layout Routes */}
 
                 <Route
-                    path="/"
                     element={
                         <ProtectedRoute>
-                            <DashboardLayout>
-                                <Dashboard />
-                            </DashboardLayout>
+                            <DashboardLayout />
                         </ProtectedRoute>
-                    }
-                />
+                    }>
 
-                <Route
-                    path="/interview"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout>
-                                <Interview />
-                            </DashboardLayout>
-                        </ProtectedRoute>
-                    }
-                />
 
-                <Route
-                    path="/analytics"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout>
-                                <Analytics />
-                            </DashboardLayout>
-                        </ProtectedRoute>
-                    }
-                />
+                    <Route path="/dashboard" element={<Dashboard />} />
 
-                <Route
-                    path="/coding"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout>
-                                <Coding />
-                            </DashboardLayout>
-                        </ProtectedRoute>
-                    }
-                />
+                    <Route path="/interview" element={<Interview />} />
 
-                <Route
-                    path="/settings"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout>
-                                <Settings />
-                            </DashboardLayout>
-                        </ProtectedRoute>
-                    }
-                />
+                    <Route path="/interviews/:id" element={<InterviewDetails />} />
 
-                <Route
-                    path="/interviews/:id"
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout>
-                                <InterviewDetails />
-                            </DashboardLayout>
-                        </ProtectedRoute>
-                    }
-                />
+                    <Route path="/analytics" element={<Analytics />} />
 
+                    <Route path="/coding" element={<Coding />} />
+
+                    <Route path="/settings" element={<Settings />} />
+                </Route>
 
             </Routes>
         </BrowserRouter>

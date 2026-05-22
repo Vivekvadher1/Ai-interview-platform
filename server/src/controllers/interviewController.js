@@ -1,5 +1,5 @@
 const Interview = require("../models/Interview");
-const asyncHandler = require("../utils/asynHandler");
+const asyncHandler = require("../utils/asyncHandler");
 
 const createInterview = asyncHandler(async (req, res) => {
   const { role, experience, difficulty, technologies } = req.body;

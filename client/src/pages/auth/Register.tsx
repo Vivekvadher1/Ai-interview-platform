@@ -36,7 +36,7 @@ const Register = () => {
       login(data.token, data.user);
 
       // Redirect dashboard
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       console.log(error);
     }

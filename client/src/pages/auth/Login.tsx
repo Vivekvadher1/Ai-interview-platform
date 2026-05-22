@@ -38,7 +38,7 @@ const Login = () => {
         data.user
       );
 
-      navigate("/");
+      navigate("/dashboard");
     } catch (error) {
       console.log(error);
     }

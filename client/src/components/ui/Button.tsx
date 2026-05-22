@@ -1,75 +1,3 @@
-// import { theme } from "../../styles/theme";
-
-// interface ButtonProps {
-//   children: React.ReactNode;
-
-//   variant?: "primary" | "secondary" | "danger";
-
-//   size?: "sm" | "md" | "lg";
-
-//   disabled?: boolean;
-
-//   loading?: boolean;
-
-//   onClick?: () => void;
-// }
-
-// const Button = ({
-//   children,
-//   variant = "primary",
-//   size = "md",
-//   disabled = false,
-//   loading = false,
-//   onClick,
-// }: ButtonProps) => {
-//   const getBackground = () => {
-//     switch (variant) {
-//       case "secondary":
-//         return theme.colors.surfaceLight;
-
-//       case "danger":
-//         return theme.colors.danger;
-
-//       default:
-//         return theme.colors.primary;
-//     }
-//   };
-
-//   const getPadding = () => {
-//     switch (size) {
-//       case "sm":
-//         return "10px 16px";
-
-//       case "lg":
-//         return "16px 28px";
-
-//       default:
-//         return "12px 20px";
-//     }
-//   };
-
-//   return (
-//     <button
-//       onClick={onClick}
-//       disabled={disabled || loading}
-//       style={{
-//         background: getBackground(),
-//         padding: getPadding(),
-//         borderRadius: theme.radius.md,
-//         color: theme.colors.text,
-//         border: "none",
-//         cursor: disabled ? "not-allowed" : "pointer",
-//         opacity: disabled ? 0.6 : 1,
-//         transition: theme.transition.smooth,
-//         fontWeight: 600,
-//       }}
-//     >
-//       {loading ? "Loading..." : children}
-//     </button>
-//   );
-// };
-
-// export default Button;
 import { theme } from "../../styles/theme";
 
 interface ButtonProps {
@@ -82,6 +10,10 @@ interface ButtonProps {
   className?: string;
 
   disabled?: boolean;
+
+  loading?: boolean;
+
+  variant?: "primary" | "secondary" | "danger";
 }
 
 const Button = ({
@@ -90,34 +22,97 @@ const Button = ({
   onClick,
   className = "",
   disabled = false,
+  loading = false,
+  variant = "primary",
 }: ButtonProps) => {
+
+  const getBackground = () => {
+    switch (variant) {
+
+      case "secondary":
+        return theme.colors.surfaceLight;
+
+      case "danger":
+        return theme.colors.danger;
+
+      default:
+        return theme.gradients.primary;
+    }
+  };
+
   return (
     <button
       type={type}
+
       onClick={onClick}
-      disabled={disabled}
-      className={`px-5 py-3 font-medium w-full ${className}`}
+
+      disabled={disabled || loading}
+
+      className={`
+        relative overflow-hidden
+
+        w-full
+
+        px-6 py-3
+
+        rounded-2xl
+
+        font-semibold
+
+        text-sm md:text-base
+
+        backdrop-blur-xl
+
+        border border-white/10
+
+        active:scale-[0.98]
+
+        hover:-translate-y-0.5
+
+        disabled:cursor-not-allowed
+
+        ${className}
+      `}
+
       style={{
-        background: theme.colors.primary,
+        background:
+          getBackground(),
 
-        borderRadius:
-          theme.radius.md,
-
-        color: theme.colors.text,
-
-        border: "none",
-
-        cursor: "pointer",
+        color:
+          theme.colors.text,
 
         transition:
           theme.transition.smooth,
 
-        opacity: disabled
-          ? 0.6
-          : 1,
+        boxShadow:
+          variant === "primary"
+            ? theme.shadow.glow
+            : theme.shadow.soft,
+
+        opacity:
+          disabled ? 0.6 : 1,
       }}
     >
-      {label}
+
+      {/* Glow Overlay */}
+
+      <div
+        className="
+          absolute inset-0
+
+          opacity-0 hover:opacity-100
+
+          transition
+
+          bg-white/10
+        "
+      />
+
+      <span className="relative z-10">
+        {loading
+          ? "Loading..."
+          : label}
+      </span>
     </button>
   );
 };
