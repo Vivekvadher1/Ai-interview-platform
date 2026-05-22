@@ -12,3 +12,4 @@ export const generateQuestions = async (
 
     return response.data;
 }
+    

@@ -1,12 +1,8 @@
 import { useEffect, useState } from "react";
 
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
-import {
-    LuBrain,
-    LuClock3,
-    LuSparkles,
-} from "react-icons/lu";
+import { LuBrain, LuClock3, LuSparkles, LuCalendarDays } from "react-icons/lu";
 
 import { getInterviewById } from "../../services/interviewService";
 
@@ -15,278 +11,656 @@ import { generateQuestions } from "../../services/aiService";
 import Button from "../../components/ui/Button";
 
 interface Interview {
-    _id: string;
+  _id: string;
 
-    role: string;
+  role: string;
 
-    difficulty: string;
+  difficulty: string;
 
-    experience: number;
+  experience: number;
 
-    technologies: string[];
+  technologies: string[];
 
-    createdAt: string;
+  createdAt: string;
 }
 
 interface Question {
-    _id: string;
+  _id: string;
 
-    question: string;
+  question: string;
 
-    type: string;
+  type: string;
 
-    createdAt: string;
+  createdAt: string;
 }
 
 const InterviewDetails = () => {
-    const { id } = useParams();
+  const { id } = useParams();
 
-    const [interview, setInterview] =
-        useState<Interview | null>(null);
+  const navigate = useNavigate();
 
-    const [questions, setQuestions] =
-        useState<Question[]>([]);
+  const [interview, setInterview] = useState<Interview | null>(null);
 
-    const [loading, setLoading] =
-        useState(false);
+  const [questions, setQuestions] = useState<Question[]>([]);
 
-    useEffect(() => {
-        const fetchInterview = async () => {
-            try {
-                if (!id) return;
+  const [loading, setLoading] = useState(false);
 
-                const data =
-                    await getInterviewById(id);
+  useEffect(() => {
+    const fetchInterview = async () => {
+      try {
+        if (!id) return;
 
-                setInterview(data);
-            } catch (error) {
-                console.log(error);
-            }
-        };
+        const data = await getInterviewById(id);
 
-        fetchInterview();
-    }, [id]);
+        setInterview(data);
+      } catch (error) {
+        console.log(error);
+      }
+    };
 
-    const handleGenerateQuestions =
-        async () => {
-            try {
-                if (!id) return;
+    fetchInterview();
+  }, [id]);
 
-                setLoading(true);
+  const handleGenerateQuestions = async () => {
+    try {
+      if (!id) return;
 
-                const data =
-                    await generateQuestions(id);
+      setLoading(true);
 
-                setQuestions(data);
-            } catch (error) {
-                console.log(error);
-            } finally {
-                setLoading(false);
-            }
-        };
+      const data = await generateQuestions(id);
 
-    if (!interview) {
-        return (
-            <div className="text-white p-10">
-                Loading...
-            </div>
-        );
+      setQuestions(data);
+    } catch (error) {
+      console.log(error);
+    } finally {
+      setLoading(false);
     }
+  };
 
+  if (!interview) {
     return (
-        <div className="relative overflow-hidden">
+      <div className="flex items-center justify-center min-h-[70vh]">
+        <div className="flex flex-col items-center gap-5">
+          <div
+            className="
+              w-16 h-16
 
-            {/* GLOW */}
+              rounded-3xl
 
-            <div className="absolute top-0 right-0 w-[300px] h-[300px] bg-violet-500/10 blur-[120px] rounded-full" />
+              border border-violet-500/20
 
-            <div className="relative z-10 max-w-6xl mx-auto">
+              bg-violet-500/10
 
-                {/* HERO */}
+              flex items-center justify-center
 
-                <div
-                    className="
-            rounded-[32px]
+              animate-pulse
+            "
+          >
+            <LuSparkles className="text-3xl text-violet-400" />
+          </div>
+
+          <p className="text-slate-400 text-lg">Loading Interview...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="relative overflow-hidden pb-10">
+      {/* BACKGROUND */}
+
+      <div className="absolute inset-0 -z-10 bg-[#020617]" />
+
+      {/* GLOW 1 */}
+
+      <div
+        className="
+          absolute
+
+          top-0
+          left-0
+
+          w-[420px]
+          h-[420px]
+
+          rounded-full
+
+          bg-fuchsia-500/10
+
+          blur-[140px]
+
+          opacity-70
+        "
+      />
+
+      {/* GLOW 2 */}
+
+      <div
+        className="
+          absolute
+
+          bottom-0
+          right-0
+
+          w-[450px]
+          h-[450px]
+
+          rounded-full
+
+          bg-violet-500/10
+
+          blur-[160px]
+
+          opacity-70
+        "
+      />
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
+        {/* HERO */}
+
+        <div
+          className="
+            relative
+            isolate
+            overflow-hidden
+
+            rounded-[40px]
 
             border border-white/10
 
-            bg-slate-900/70
+            bg-gradient-to-br
+            from-slate-900/95
+            via-[#07112b]
+            to-slate-950
 
             backdrop-blur-2xl
 
-            p-6 md:p-8
+            p-6
+            md:p-10
+            xl:p-12
+            ring-1 ring-white/5
           "
+          style={{
+            clipPath: "inset(0 round 40px)",
+          }}
+        >
+          {/* HERO GRADIENT */}
+
+          <div
+            className="
+              absolute
+
+              top-[-120px]
+              right-[-60px]
+
+              w-[320px]
+              h-[320px]
+
+              rounded-full
+
+              bg-gradient-to-br
+              from-violet-500/20
+              to-fuchsia-500/20
+
+              blur-[120px]
+            "
+          />
+
+          {/* GRID */}
+
+          <div
+            className="
+              relative z-10
+
+              grid
+              xl:grid-cols-[1fr_320px]
+
+              gap-10
+            "
+          >
+            {/* LEFT SIDE */}
+
+            <div>
+              {/* BADGE */}
+
+              <div
+                className="
+                  inline-flex
+
+                  items-center gap-2
+
+                  px-5 py-3
+
+                  rounded-full
+
+                  border border-violet-500/20
+
+                  bg-violet-500/10
+
+                  text-violet-300
+
+                  backdrop-blur-xl
+
+                  shadow-lg
+                  shadow-violet-500/10
+
+                  animate-[pulse_4s_ease-in-out_infinite]
+                "
+              >
+                <LuSparkles />
+
+                <span className="font-medium">AI Powered Interview</span>
+              </div>
+
+              {/* TITLE */}
+
+              <div className="mt-8">
+                <h1
+                  className="
+                    text-5xl
+                    md:text-6xl
+                    xl:text-7xl
+
+                    font-black
+
+                    leading-[0.95]
+
+                    tracking-tight
+                  "
                 >
-                    <div className="flex flex-col xl:flex-row xl:items-start xl:justify-between gap-8">
+                  <span className="text-white">{interview.role}</span>
+                </h1>
 
-                        {/* LEFT */}
+                <p
+                  className="
+                    mt-6
 
-                        <div>
+                    max-w-2xl
 
-                            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/20 bg-violet-500/10 text-violet-300 text-sm mb-6">
-                                <LuSparkles />
-                                AI Powered Interview
-                            </div>
+                    text-slate-400
 
-                            <h1 className="text-4xl md:text-5xl font-black leading-tight">
-                                {interview.role}
-                            </h1>
+                    text-lg
 
-                            <div className="flex flex-wrap gap-3 mt-8">
+                    leading-relaxed
+                  "
+                >
+                  Personalized AI interview preparation with real-world
+                  technical questions, smart evaluations, and role-focused
+                  practice sessions.
+                </p>
+              </div>
 
-                                {interview.technologies.map(
-                                    (tech) => (
-                                        <span
-                                            key={tech}
-                                            className="
-                        px-4 py-2
+              {/* TECH STACK */}
 
-                        rounded-xl
+              <div className="mt-10">
+                <p
+                  className="
+                    text-sm
 
-                        bg-white/5
+                    uppercase
 
-                        border border-white/10
+                    tracking-[0.25em]
 
-                        text-sm text-slate-300
-                      "
-                                        >
-                                            {tech}
-                                        </span>
-                                    )
-                                )}
-                            </div>
-                        </div>
+                    text-slate-500
 
-                        {/* RIGHT */}
+                    mb-5
+                  "
+                >
+                  Technologies
+                </p>
 
-                        <div className="grid sm:grid-cols-3 xl:grid-cols-1 gap-4 min-w-[260px]">
+                <div className="flex flex-wrap gap-4">
+                  {interview.technologies.map((tech, index) => (
+                    <div
+                      key={tech}
+                      className="
+                          group
 
-                            <MiniCard
-                                icon={<LuBrain />}
-                                title="Difficulty"
-                                value={interview.difficulty}
-                            />
+                          relative
 
-                            <MiniCard
-                                icon={<LuClock3 />}
-                                title="Experience"
-                                value={`${interview.experience} Years`}
-                            />
+                          overflow-hidden
 
-                            <MiniCard
-                                icon={"📅"}
-                                title="Created"
-                                value={new Date(
-                                    interview.createdAt
-                                ).toLocaleDateString()}
-                            />
-                        </div>
+                          px-5 py-3
+
+                          rounded-2xl
+
+                          border border-white/10
+
+                          bg-white/5
+
+                          backdrop-blur-xl
+
+                          hover:border-violet-500/30
+
+                          transition-all duration-300
+
+                          hover:-translate-y-1
+                        "
+                      style={{
+                        animationDelay: `${index * 100}ms`,
+                      }}
+                    >
+                      <div
+                        className="
+                            absolute inset-0
+
+                            opacity-0
+                            group-hover:opacity-100
+
+                            transition-opacity duration-500
+
+                            bg-gradient-to-r
+                            from-violet-500/10
+                            to-fuchsia-500/10
+                          "
+                      />
+
+                      <span
+                        className="
+                            relative z-10
+
+                            text-sm
+                            font-medium
+
+                            text-slate-200
+                          "
+                      >
+                        {tech}
+                      </span>
                     </div>
+                  ))}
                 </div>
+              </div>
+            </div>
 
-                {/* QUESTIONS */}
+            {/* RIGHT SIDE */}
 
-                <div className="mt-10">
+            <div
+              className="
+                flex
+                xl:flex-col
 
-                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-5 mb-8">
+                gap-5
 
-                        <div>
-                            <h2 className="text-3xl font-black">
-                                AI Questions
-                            </h2>
+                overflow-x-auto
 
-                            <p className="text-slate-400 mt-2">
-                                Generate personalized interview questions instantly.
-                            </p>
-                        </div>
+                xl:overflow-visible
+              "
+            >
+              <MiniCard
+                icon={<LuBrain />}
+                title="Difficulty"
+                value={interview.difficulty}
+              />
 
-                        <div className="w-full sm:w-[260px]">
-                            <Button
-                                label={
-                                    loading
-                                        ? "Generating..."
-                                        : "Generate Questions"
-                                }
-                                onClick={
-                                    handleGenerateQuestions
-                                }
-                                disabled={loading}
-                            />
-                        </div>
-                    </div>
+              <MiniCard
+                icon={<LuClock3 />}
+                title="Experience"
+                value={`${interview.experience} Years`}
+              />
 
-                    {/* EMPTY */}
+              <MiniCard
+                icon={<LuCalendarDays />}
+                title="Created"
+                value={new Date(interview.createdAt).toLocaleDateString()}
+              />
+            </div>
+          </div>
+        </div>
 
-                    {!questions.length && (
-                        <div
-                            className="
-                rounded-[28px]
+        {/* QUESTIONS SECTION */}
+
+        <div className="mt-12">
+          {/* HEADER */}
+
+          <div
+            className="
+              flex
+              flex-col
+              lg:flex-row
+
+              lg:items-center
+              lg:justify-between
+
+              gap-6
+
+              mb-8
+            "
+          >
+            <div>
+              <h2
+                className="
+                  text-4xl
+
+                  font-black
+
+                  tracking-tight
+                "
+              >
+                AI Questions
+              </h2>
+
+              <p className="text-slate-400 mt-3 text-lg">
+                Generate intelligent interview questions tailored for this role.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
+              {/* GENERATE BUTTON */}
+              <div className="w-full sm:w-[280px]">
+                <Button
+                  label={
+                    loading
+                      ? "Generating..."
+                      : questions.length
+                        ? "Regenerate Questions"
+                        : "Generate Questions"
+                  }
+                  onClick={handleGenerateQuestions}
+                  disabled={loading}
+                />
+              </div>
+
+              {/* START INTERVIEW BUTTON */}
+              {questions.length > 0 && (
+                <button
+                  onClick={() => navigate(`/interview/session/${id}`)}
+                  className="
+        px-6 py-3
+
+        rounded-2xl
+
+        bg-gradient-to-r
+        from-violet-600
+        to-fuchsia-600
+
+        hover:from-violet-500
+        hover:to-fuchsia-500
+
+        transition-all duration-300
+
+        font-semibold
+
+        shadow-xl
+        shadow-violet-500/20
+
+        hover:scale-[1.02]
+
+        active:scale-[0.98]
+      "
+                >
+                  Start Interview
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* EMPTY STATE */}
+
+          {!questions.length && (
+            <div
+              className="
+                relative
+
+                overflow-hidden
+
+                rounded-[32px]
 
                 border border-dashed border-white/10
 
-                bg-slate-900/40
+                bg-white/[0.03]
 
-                p-14
+                p-10
+                md:p-16
 
                 text-center
               "
-                        >
-                            <div className="text-6xl mb-5">
-                                🤖
-                            </div>
+            >
+              <div
+                className="
+                  absolute
 
-                            <h3 className="text-2xl font-bold mb-3">
-                                No Questions Generated
-                            </h3>
+                  top-0 left-1/2
 
-                            <p className="text-slate-400 max-w-lg mx-auto">
-                                Click the generate button to create personalized AI interview questions based on your role and technologies.
-                            </p>
-                        </div>
-                    )}
+                  -translate-x-1/2
 
-                    {/* QUESTION LIST */}
+                  w-[260px]
+                  h-[260px]
 
-                    <div className="space-y-5">
+                  bg-violet-500/10
 
-                        {questions.map(
-                            (question, index) => (
-                                <div
-                                    key={question._id}
-                                    className="
+                  blur-[120px]
+                "
+              />
+
+              <div className="relative z-10">
+                <div
+                  className="
+                    w-24 h-24
+
+                    mx-auto
+
+                    rounded-[30px]
+
+                    bg-gradient-to-br
+                    from-violet-500
+                    to-fuchsia-500
+
+                    flex items-center justify-center
+
+                    text-5xl
+
+                    shadow-2xl
+                    shadow-violet-500/20
+
+                    animate-bounce
+                  "
+                >
+                  🤖
+                </div>
+
+                <h3
+                  className="
+                    text-3xl
+
+                    font-black
+
+                    mt-8
+                    mb-4
+                  "
+                >
+                  No Questions Generated
+                </h3>
+
+                <p
+                  className="
+                    max-w-2xl
+
+                    mx-auto
+
+                    text-slate-400
+
+                    leading-relaxed
+                    text-lg
+                  "
+                >
+                  Generate personalized AI interview questions based on your
+                  selected role, experience level, and technologies.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* QUESTIONS */}
+
+          <div className="space-y-5">
+            {questions.map((question, index) => (
+              <div
+                key={question._id}
+                className="
                     group
 
                     relative
 
                     overflow-hidden
 
-                    rounded-3xl
+                    rounded-[32px]
 
                     border border-white/10
 
-                    bg-slate-900/70
+                    bg-gradient-to-br
+                    from-slate-900/90
+                    to-slate-950
 
                     backdrop-blur-2xl
 
                     p-6
+                    md:p-7
 
-                    transition-all duration-300
+                    transition-all duration-500
 
                     hover:border-violet-500/30
                     hover:-translate-y-1
+                    hover:shadow-[0_20px_60px_rgba(139,92,246,0.15)]
                   "
-                                >
-                                    {/* GLOW */}
+              >
+                {/* HOVER GLOW */}
 
-                                    <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 blur-3xl rounded-full opacity-0 group-hover:opacity-100 transition-all duration-500" />
+                <div
+                  className="
+                      absolute
 
-                                    <div className="relative z-10 flex items-start gap-5">
+                      top-0
+                      right-0
 
-                                        {/* NUMBER */}
+                      w-40 h-40
 
-                                        <div
-                                            className="
-                        w-12 h-12
+                      rounded-full
+
+                      bg-violet-500/10
+
+                      blur-3xl
+
+                      opacity-0
+
+                      group-hover:opacity-100
+
+                      transition-all duration-500
+                    "
+                />
+
+                <div
+                  className="
+                      relative z-10
+
+                      flex items-start gap-5
+                    "
+                >
+                  {/* NUMBER */}
+
+                  <div
+                    className="
+                        w-14 h-14
 
                         shrink-0
 
@@ -294,31 +668,45 @@ const InterviewDetails = () => {
 
                         bg-gradient-to-br
                         from-violet-600
-                        to-fuchsia-600
+                        via-fuchsia-500
+                        to-pink-500
 
                         flex items-center justify-center
 
-                        font-bold
+                        text-lg
+                        font-black
 
-                        shadow-lg shadow-violet-500/20
+                        shadow-xl
+                        shadow-violet-500/20
                       "
-                                        >
-                                            {index + 1}
-                                        </div>
+                  >
+                    {index + 1}
+                  </div>
 
-                                        {/* QUESTION */}
+                  {/* CONTENT */}
 
-                                        <div>
+                  <div className="flex-1">
+                    <p
+                      className="
+                          text-lg
+                          md:text-xl
 
-                                            <p className="text-lg text-slate-200 leading-relaxed">
-                                                {question.question}
-                                            </p>
+                          leading-relaxed
 
-                                            <div className="mt-4">
+                          text-slate-100
+                        "
+                    >
+                      {question.question}
+                    </p>
 
-                                                <span
-                                                    className="
-                            px-3 py-1
+                    <div className="mt-6">
+                      <span
+                        className="
+                            inline-flex
+
+                            items-center gap-2
+
+                            px-4 py-2
 
                             rounded-full
 
@@ -326,63 +714,121 @@ const InterviewDetails = () => {
 
                             border border-violet-500/20
 
-                            text-xs
                             text-violet-300
+
+                            text-sm
+                            font-medium
                           "
-                                                >
-                                                    {question.type}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            )
-                        )}
+                      >
+                        <LuSparkles />
+
+                        {question.type}
+                      </span>
                     </div>
+                  </div>
                 </div>
-            </div>
+              </div>
+            ))}
+          </div>
         </div>
-    );
+      </div>
+    </div>
+  );
 };
 
 interface MiniCardProps {
-    icon: React.ReactNode;
+  icon: React.ReactNode;
 
-    title: string;
+  title: string;
 
-    value: string;
+  value: string;
 }
 
-const MiniCard = ({
-    icon,
-    title,
-    value,
-}: MiniCardProps) => {
-    return (
-        <div
-            className="
-        rounded-2xl
+const MiniCard = ({ icon, title, value }: MiniCardProps) => {
+  return (
+    <div
+      className="
+        group
+
+        relative
+
+        overflow-hidden
+
+        min-w-[240px]
+        xl:min-w-full
+
+        rounded-[28px]
 
         border border-white/10
 
-        bg-white/5
+        bg-white/[0.04]
 
-        p-5
+        backdrop-blur-xl
+
+        p-6
+
+        transition-all duration-300
+
+        hover:border-violet-500/30
+        hover:-translate-y-1
       "
+    >
+      <div
+        className="
+          absolute
+
+          inset-0
+
+          opacity-0
+
+          group-hover:opacity-100
+
+          transition-opacity duration-500
+
+          bg-gradient-to-br
+          from-violet-500/10
+          to-fuchsia-500/10
+        "
+      />
+
+      <div className="relative z-10">
+        <div
+          className="
+            w-12 h-12
+
+            rounded-2xl
+
+            bg-violet-500/10
+
+            border border-violet-500/20
+
+            flex items-center justify-center
+
+            text-violet-400
+            text-xl
+
+            mb-5
+          "
         >
-            <div className="text-violet-400 text-lg mb-3">
-                {icon}
-            </div>
-
-            <p className="text-slate-400 text-sm">
-                {title}
-            </p>
-
-            <h3 className="text-lg font-bold mt-1">
-                {value}
-            </h3>
+          {icon}
         </div>
-    );
+
+        <p className="text-slate-400 text-sm">{title}</p>
+
+        <h3
+          className="
+            text-2xl
+
+            font-black
+
+            mt-2
+          "
+        >
+          {value}
+        </h3>
+      </div>
+    </div>
+  );
 };
 
 export default InterviewDetails;

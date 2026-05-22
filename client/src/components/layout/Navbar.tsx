@@ -1,16 +1,17 @@
+
 import { useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
 import {
-  LuMenu,
-  LuX,
-  LuLayoutDashboard,
-  LuMessageSquare,
-  LuFileCode2,
-  LuChartBar,
-  LuSettings2,
-  LuLogOut,
+    LuMenu,
+    LuX,
+    LuLayoutDashboard,
+    LuMessageSquare,
+    LuFileCode2,
+    LuChartBar,
+    LuSettings2,
+    LuLogOut,
 } from "react-icons/lu";
 
 import { NavLink } from "react-router-dom";
@@ -20,24 +21,24 @@ import { useAuth } from "../../context/AuthContext";
 import Button from "../ui/Button";
 
 const Navbar = () => {
-  const navigate = useNavigate();
+    const navigate = useNavigate();
 
-  const { user, logout } = useAuth();
+    const { user, logout } = useAuth();
 
-  const [mobileOpen, setMobileOpen] = useState(false);
+    const [mobileOpen, setMobileOpen] = useState(false);
 
-  const handleLogout = () => {
-    logout();
+    const handleLogout = () => {
+        logout();
 
-    navigate("/login");
-  };
+        navigate("/login");
+    };
 
-  return (
-    <>
-      {/* NAVBAR */}
+    return (
+        <>
+            {/* NAVBAR */}
 
-      <header
-        className="
+            <header
+                className="
           sticky top-0 z-50
 
           h-[72px]
@@ -49,16 +50,16 @@ const Navbar = () => {
 
           px-4 sm:px-6 lg:px-8
         "
-      >
-        <div className="h-full flex items-center justify-between">
-          {/* LEFT */}
+            >
+                <div className="h-full flex items-center justify-between">
+                    {/* LEFT */}
 
-          <div className="flex items-center gap-4">
-            {/* MOBILE MENU BUTTON */}
+                    <div className="flex items-center gap-4">
+                        {/* MOBILE MENU BUTTON */}
 
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="
+                        <button
+                            onClick={() => setMobileOpen(true)}
+                            className="
                 md:hidden
 
                 w-11 h-11
@@ -73,15 +74,15 @@ const Navbar = () => {
 
                 text-white
               "
-            >
-              <LuMenu size={22} />
-            </button>
+                        >
+                            <LuMenu size={22} />
+                        </button>
 
-            {/* LOGO */}
+                        {/* LOGO */}
 
-            <div
-              onClick={() => navigate("/dashboard")}
-              className="
+                        <div
+                            onClick={() => navigate("/dashboard")}
+                            className="
               absolute left-1/2 -translate-x-1/2
               md:static md:translate-x-0
                 cursor-pointer
@@ -98,46 +99,46 @@ const Navbar = () => {
                 bg-clip-text
                 text-transparent
               "
-            >
-              AI Interview
-            </div>
-          </div>
+                        >
+                            AI Interview
+                        </div>
+                    </div>
 
-          {/* RIGHT */}
+                    {/* RIGHT */}
 
-          <div className="flex items-center gap-3">
-            {/* DESKTOP BUTTON */}
+                    <div className="flex items-center gap-3">
+                        {/* DESKTOP BUTTON */}
 
-            {user && (
-              <Button
-                label="+ New Interview"
-                onClick={() => navigate("/interview")}
-                className="
+                        {user && (
+                            <Button
+                                label="+ New Interview"
+                                onClick={() => navigate("/interview")}
+                                className="
                   !w-auto
 
                   hidden md:flex
                 "
-              />
-            )}
+                            />
+                        )}
 
-            {/* USER */}
+                        {/* USER */}
 
-            {user ? (
-              <div className="flex items-center gap-3">
-                {/* USER INFO */}
+                        {user ? (
+                            <div className="flex items-center gap-3">
+                                {/* USER INFO */}
 
-                <div className="hidden lg:block text-right">
-                  <p className="text-sm font-semibold">
-                    {user.name || "Developer"}
-                  </p>
+                                <div className="hidden lg:block text-right">
+                                    <p className="text-sm font-semibold">
+                                        {user.name || "Developer"}
+                                    </p>
 
-                  <p className="text-xs text-slate-400">{user.email}</p>
-                </div>
+                                    <p className="text-xs text-slate-400">{user.email}</p>
+                                </div>
 
-                {/* AVATAR */}
+                                {/* AVATAR */}
 
-                <div
-                  className="
+                                <div
+                                    className="
                     w-11 h-11
 
                     rounded-2xl
@@ -152,15 +153,15 @@ const Navbar = () => {
 
                     shadow-lg shadow-violet-500/20
                   "
-                >
-                  {user.email.charAt(0).toUpperCase()}
-                </div>
+                                >
+                                    {user.email.charAt(0).toUpperCase()}
+                                </div>
 
-                {/* LOGOUT */}
+                                {/* LOGOUT */}
 
-                <button
-                  onClick={handleLogout}
-                  className="
+                                <button
+                                    onClick={handleLogout}
+                                    className="
                     hidden md:block
 
                     px-4 py-2
@@ -178,25 +179,25 @@ const Navbar = () => {
 
                     transition-all
                   "
-                >
-                  Logout
-                </button>
-              </div>
-            ) : (
-              <Button
-                label="Login"
-                onClick={() => navigate("/login")}
-                className="!w-auto"
-              />
-            )}
-          </div>
-        </div>
-      </header>
+                                >
+                                    Logout
+                                </button>
+                            </div>
+                        ) : (
+                            <Button
+                                label="Login"
+                                onClick={() => navigate("/login")}
+                                className="!w-auto"
+                            />
+                        )}
+                    </div>
+                </div>
+            </header>
 
-      {/* MOBILE SIDEBAR OVERLAY */}
+            {/* MOBILE SIDEBAR OVERLAY */}
 
-      <div
-        className={`
+            <div
+                className={`
           fixed inset-0 z-[100]
 
           bg-black/60
@@ -206,11 +207,11 @@ const Navbar = () => {
 
           ${mobileOpen ? "opacity-100 visible" : "opacity-0 invisible"}
         `}
-      >
-        {/* DRAWER */}
+            >
+                {/* DRAWER */}
 
-        <div
-          className={`
+                <div
+                    className={`
             absolute top-0 left-0
 
             w-[290px]
@@ -226,12 +227,12 @@ const Navbar = () => {
 
             ${mobileOpen ? "translate-x-0" : "-translate-x-full"}
           `}
-        >
-          {/* TOP */}
+                >
+                    {/* TOP */}
 
-          <div className="flex items-center justify-between mb-8">
-            <h2
-              className="
+                    <div className="flex items-center justify-between mb-8">
+                        <h2
+                            className="
                 text-2xl
                 font-black
 
@@ -242,13 +243,13 @@ const Navbar = () => {
                 bg-clip-text
                 text-transparent
               "
-            >
-              AI Interview
-            </h2>
+                        >
+                            AI Interview
+                        </h2>
 
-            <button
-              onClick={() => setMobileOpen(false)}
-              className="
+                        <button
+                            onClick={() => setMobileOpen(false)}
+                            className="
                 w-10 h-10
 
                 rounded-xl
@@ -257,16 +258,16 @@ const Navbar = () => {
 
                 flex items-center justify-center
               "
-            >
-              <LuX size={20} />
-            </button>
-          </div>
+                        >
+                            <LuX size={20} />
+                        </button>
+                    </div>
 
-          {/* USER */}
+                    {/* USER */}
 
-          {user && (
-            <div
-              className="
+                    {user && (
+                        <div
+                            className="
                 mb-8
 
                 p-4
@@ -277,68 +278,68 @@ const Navbar = () => {
 
                 bg-white/5
               "
-            >
-              <p className="font-semibold">{user.name || "Developer"}</p>
+                        >
+                            <p className="font-semibold">{user.name || "Developer"}</p>
 
-              <p className="text-sm text-slate-400 mt-1">{user.email}</p>
-            </div>
-          )}
+                            <p className="text-sm text-slate-400 mt-1">{user.email}</p>
+                        </div>
+                    )}
 
-          {/* CREATE BUTTON */}
+                    {/* CREATE BUTTON */}
 
-          <Button
-            label="+ Create Interview"
-            onClick={() => {
-              navigate("/interview");
+                    <Button
+                        label="+ Create Interview"
+                        onClick={() => {
+                            navigate("/interview");
 
-              setMobileOpen(false);
-            }}
-          />
+                            setMobileOpen(false);
+                        }}
+                    />
 
-          {/* NAVIGATION */}
+                    {/* NAVIGATION */}
 
-          <nav className="flex flex-col gap-2 mt-8">
-            <MobileItem
-              icon={<LuLayoutDashboard size={20} />}
-              label="Dashboard"
-              to="/dashboard"
-              close={() => setMobileOpen(false)}
-            />
+                    <nav className="flex flex-col gap-2 mt-8">
+                        <MobileItem
+                            icon={<LuLayoutDashboard size={20} />}
+                            label="Dashboard"
+                            to="/dashboard"
+                            close={() => setMobileOpen(false)}
+                        />
 
-            <MobileItem
-              icon={<LuMessageSquare size={20} />}
-              label="AI Interview"
-              to="/interview"
-              close={() => setMobileOpen(false)}
-            />
+                        <MobileItem
+                            icon={<LuMessageSquare size={20} />}
+                            label="AI Interview"
+                            to="/interview"
+                            close={() => setMobileOpen(false)}
+                        />
 
-            <MobileItem
-              icon={<LuFileCode2 size={20} />}
-              label="Coding"
-              to="/coding"
-              close={() => setMobileOpen(false)}
-            />
+                        <MobileItem
+                            icon={<LuFileCode2 size={20} />}
+                            label="Coding"
+                            to="/coding"
+                            close={() => setMobileOpen(false)}
+                        />
 
-            <MobileItem
-              icon={<LuChartBar size={20} />}
-              label="Analytics"
-              to="/analytics"
-              close={() => setMobileOpen(false)}
-            />
+                        <MobileItem
+                            icon={<LuChartBar size={20} />}
+                            label="Analytics"
+                            to="/analytics"
+                            close={() => setMobileOpen(false)}
+                        />
 
-            <MobileItem
-              icon={<LuSettings2 size={20} />}
-              label="Settings"
-              to="/settings"
-              close={() => setMobileOpen(false)}
-            />
-          </nav>
+                        <MobileItem
+                            icon={<LuSettings2 size={20} />}
+                            label="Settings"
+                            to="/settings"
+                            close={() => setMobileOpen(false)}
+                        />
+                    </nav>
 
-          {/* LOGOUT */}
+                    {/* LOGOUT */}
 
-          <button
-            onClick={handleLogout}
-            className="
+                    <button
+                        onClick={handleLogout}
+                        className="
               mt-10
 
               w-full
@@ -356,33 +357,33 @@ const Navbar = () => {
 
               transition
             "
-          >
-            <LuLogOut />
-            Logout
-          </button>
-        </div>
-      </div>
-    </>
-  );
+                    >
+                        <LuLogOut />
+                        Logout
+                    </button>
+                </div>
+            </div>
+        </>
+    );
 };
 
 interface MobileItemProps {
-  icon: React.ReactNode;
+    icon: React.ReactNode;
 
-  label: string;
+    label: string;
 
-  to: string;
+    to: string;
 
-  close: () => void;
+    close: () => void;
 }
 
 const MobileItem = ({ icon, label, to, close }: MobileItemProps) => {
-  return (
-    <NavLink
-      to={to}
-      onClick={close}
-      className={({ isActive }) =>
-        `
+    return (
+        <NavLink
+            to={to}
+            onClick={close}
+            className={({ isActive }) =>
+                `
           flex items-center gap-3
 
           px-4 py-3
@@ -391,29 +392,28 @@ const MobileItem = ({ icon, label, to, close }: MobileItemProps) => {
 
           transition-all
 
-          ${
-            isActive
-              ? `
+          ${isActive
+                    ? `
                 bg-gradient-to-r
                 from-violet-600
                 to-fuchsia-600
 
                 text-white
               `
-              : `
+                    : `
                 text-slate-300
 
                 hover:bg-white/5
               `
-          }
+                }
         `
-      }
-    >
-      {icon}
+            }
+        >
+            {icon}
 
-      <span>{label}</span>
-    </NavLink>
-  );
+            <span>{label}</span>
+        </NavLink>
+    );
 };
 
 export default Navbar;

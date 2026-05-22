@@ -25,3 +25,12 @@ export const getInterviewById = async (id: string) => {
 
   return response.data;
 };
+
+export const getInterviewQuestions =
+  async (interviewId: string) => {
+    const response = await api.get(
+      `/ai/${interviewId}/questions`
+    );
+
+    return response.data;
+  };

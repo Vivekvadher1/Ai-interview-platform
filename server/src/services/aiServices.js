@@ -77,9 +77,20 @@ Generate 5 technical interview questions.
 Role: ${role}
 Experience: ${experience} years
 Difficulty: ${difficulty}
-Technologies: ${technologies.join(", ")}
+Technologies: ${(technologies || []).join(", ")}
 
-Return only questions.
+IMPORTANT:
+Return ONLY valid JSON.
+
+Format:
+[
+  {
+    "question": "Explain React hooks"
+  }
+]
+
+Do not add markdown.
+Do not add explanation.
 `;
 
   const response = await client.chat.completions.create({
@@ -95,7 +106,15 @@ Return only questions.
     temperature: 0.7,
   });
 
-  return response.choices[0].message.content;
+  const content = response.choices[0].message.content;
+
+   // Clean markdown if AI adds it
+  const cleanedContent = content
+    .replace(/```json/g, "")
+    .replace(/```/g, "")
+    .trim();
+
+  return JSON.parse(cleanedContent);
 };
 
 module.exports = {
