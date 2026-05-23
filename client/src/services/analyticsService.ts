@@ -5,3 +5,11 @@ export const getAnalyticsOverview = async () => {
 
     return response.data;
 };
+
+export const getPerformanceChart = async () => {
+    const response = await api.get(
+        "/analytics/performance-chart",
+    )
+
+    return response.data;
+}

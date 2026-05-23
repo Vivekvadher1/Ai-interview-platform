@@ -2,6 +2,7 @@ const express = require("express");
 
 const {
     getAnalyticsOverview,
+    getPerformanceChart,
 } = require("../controllers/analyticsController");
 
 const {
@@ -10,12 +11,20 @@ const {
 
 const router = express.Router();
 
-// ---------------- ANALYTICS OVERVIEW ----------------
+// ---------------- OVERVIEW ----------------
 
 router.get(
     "/overview",
     protect,
     getAnalyticsOverview
+);
+
+// ---------------- PERFORMANCE CHART ----------------
+
+router.get(
+    "/performance-chart",
+    protect,
+    getPerformanceChart
 );
 
 module.exports = router;

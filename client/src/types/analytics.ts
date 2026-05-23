@@ -1,9 +1,17 @@
 export interface AnalyticsOverview {
-  totalInterviews: number;
+    totalInterviews: number;
 
-  totalQuestions: number;
+    totalQuestions: number;
 
-  averageScore: number;
+    averageScore: number;
 
-  bestScore: number;
+    bestScore: number;
+}
+
+export interface PerformanceChartData {
+    role: string;
+
+    data: string;
+
+    score: number;
 }

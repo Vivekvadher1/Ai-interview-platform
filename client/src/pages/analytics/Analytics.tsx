@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 
-
 import {
   LuChartSpline,
   LuBrain,
@@ -8,13 +7,32 @@ import {
   LuTrophy,
 } from "react-icons/lu";
 
-import { getAnalyticsOverview } from "../../services/analyticsService";
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from "recharts";
 
-import type { AnalyticsOverview } from "../../types/analytics";
+import {
+  getAnalyticsOverview,
+  getPerformanceChart,
+} from "../../services/analyticsService";
+
+import type {
+  AnalyticsOverview,
+  PerformanceChartData,
+} from "../../types/analytics";
 
 const Analytics = () => {
   const [analytics, setAnalytics] =
     useState<AnalyticsOverview | null>(null);
+
+  const [chartData, setChartData] =
+    useState<PerformanceChartData[]>([]);
 
   const [loading, setLoading] =
     useState(true);
@@ -30,7 +48,12 @@ const Analytics = () => {
         const data =
           await getAnalyticsOverview();
 
+        const chart =
+          await getPerformanceChart();
+
         setAnalytics(data);
+
+        setChartData(chart);
       } catch (error: unknown) {
         console.log(error);
 
@@ -39,7 +62,6 @@ const Analytics = () => {
         } else {
           setError("Something went wrong");
         }
-
       } finally {
         setLoading(false);
       }
@@ -52,7 +74,16 @@ const Analytics = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div
+        className="
+          min-h-screen
+          bg-slate-950
+          text-white
+          flex
+          items-center
+          justify-center
+        "
+      >
         Loading analytics...
       </div>
     );
@@ -62,7 +93,18 @@ const Analytics = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div
+        className="
+          min-h-screen
+          bg-slate-950
+          text-white
+          flex
+          items-center
+          justify-center
+          px-4
+          text-center
+        "
+      >
         {error}
       </div>
     );
@@ -72,36 +114,98 @@ const Analytics = () => {
 
   if (!analytics) {
     return (
-      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+      <div
+        className="
+          min-h-screen
+          bg-slate-950
+          text-white
+          flex
+          items-center
+          justify-center
+        "
+      >
         No analytics found.
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white px-4 py-10">
+    <div
+      className="
+        min-h-screen
+        bg-slate-950
+        text-white
+        px-3
+        sm:px-4
+        py-6
+        sm:py-10
+        overflow-x-hidden
+      "
+    >
       <div className="max-w-7xl mx-auto">
         {/* HEADER */}
 
         <div className="mb-10">
-          <div className="flex items-center gap-4">
+          <div
+            className="
+              flex
+              flex-col
+              sm:flex-row
+              sm:items-center
+              gap-4
+            "
+          >
+            {/* ICON */}
+
             <div
               className="
-                w-16 h-16
+                w-14 h-14
+                sm:w-16 sm:h-16
+
                 rounded-3xl
+
                 bg-purple-500/20
-                flex items-center justify-center
+
+                flex
+                items-center
+                justify-center
               "
             >
-              <LuChartSpline className="text-3xl text-purple-400" />
+              <LuChartSpline
+                className="
+                  text-2xl
+                  sm:text-3xl
+                  text-purple-400
+                "
+              />
             </div>
 
+            {/* TITLE */}
+
             <div>
-              <h1 className="text-5xl font-black">
+              <h1
+                className="
+                  text-3xl
+                  sm:text-4xl
+                  lg:text-5xl
+
+                  font-black
+                  leading-tight
+                "
+              >
                 Analytics Dashboard
               </h1>
 
-              <p className="text-slate-400 mt-2 text-lg">
+              <p
+                className="
+                  text-slate-400
+                  mt-2
+
+                  text-sm
+                  sm:text-base
+                  lg:text-lg
+                "
+              >
                 AI-powered interview performance overview
               </p>
             </div>
@@ -110,7 +214,15 @@ const Analytics = () => {
 
         {/* STATS */}
 
-        <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+        <div
+          className="
+            grid
+            grid-cols-1
+            sm:grid-cols-2
+            xl:grid-cols-4
+            gap-5
+          "
+        >
           <AnalyticsCard
             icon={<LuBrain />}
             title="Total Interviews"
@@ -135,10 +247,138 @@ const Analytics = () => {
             value={`${analytics.bestScore}/10`}
           />
         </div>
+
+        {/* PERFORMANCE CHART */}
+
+        <div
+          className="
+            mt-10
+
+            rounded-3xl
+
+            border border-slate-800
+
+            bg-slate-900/70
+
+            backdrop-blur-xl
+
+            p-4
+            sm:p-6
+            lg:p-8
+          "
+        >
+
+          {/* BACKGROUND GLOW */}
+
+          <div
+            className="
+      absolute
+      -top-24
+      right-0
+
+      w-72
+      h-72
+
+      bg-purple-500/10
+
+      rounded-full
+
+      blur-3xl
+    "
+          />
+
+          <div
+            className="
+      absolute
+      bottom-0
+      left-0
+
+      w-72
+      h-72
+
+      bg-fuchsia-500/10
+
+      rounded-full
+
+      blur-3xl
+    "
+          />
+          {/* HEADER */}
+
+          <div className="mb-8">
+            <h2
+              className="
+                text-2xl
+                sm:text-3xl
+
+                font-black
+              "
+            >
+              Performance Trend
+            </h2>
+
+            <p
+              className="
+                text-slate-400
+                mt-2
+
+                text-sm
+                sm:text-base
+              "
+            >
+              Track your interview performance over time
+            </p>
+          </div>
+
+          {/* CHART */}
+
+          <div
+            className="
+              h-[280px]
+              sm:h-[350px]
+              lg:h-[420px]
+            "
+          >
+            <ResponsiveContainer
+              width="100%"
+              height="100%"
+            >
+              <LineChart data={chartData}>
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="#1e293b"
+                />
+
+                <XAxis
+                  dataKey="date"
+                  stroke="#94a3b8"
+                  tick={{ fontSize: 12 }}
+                />
+
+                <YAxis
+                  domain={[0, 10]}
+                  stroke="#94a3b8"
+                  tick={{ fontSize: 12 }}
+                />
+
+                <Tooltip />
+
+                <Line
+                  type="monotone"
+                  dataKey="score"
+                  stroke="#a855f7"
+                  strokeWidth={4}
+                />
+              </LineChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
       </div>
     </div>
   );
 };
+
+// ---------------- CARD ----------------
 
 interface AnalyticsCardProps {
   icon: React.ReactNode;
@@ -167,9 +407,12 @@ const AnalyticsCard = ({
 
         backdrop-blur-xl
 
-        p-7
+        p-5
+        sm:p-6
+        lg:p-7
 
-        transition-all duration-300
+        transition-all
+        duration-300
 
         hover:border-purple-500/30
         hover:-translate-y-1
@@ -206,7 +449,9 @@ const AnalyticsCard = ({
 
             border border-purple-500/20
 
-            flex items-center justify-center
+            flex
+            items-center
+            justify-center
 
             text-purple-400
             text-2xl
@@ -219,7 +464,13 @@ const AnalyticsCard = ({
 
         {/* TITLE */}
 
-        <p className="text-slate-400">
+        <p
+          className="
+            text-slate-400
+            text-sm
+            sm:text-base
+          "
+        >
           {title}
         </p>
 
@@ -227,11 +478,15 @@ const AnalyticsCard = ({
 
         <h2
           className="
-            text-5xl
+            text-3xl
+            sm:text-4xl
+            lg:text-5xl
 
             font-black
 
             mt-4
+
+            break-words
           "
         >
           {value}
