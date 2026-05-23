@@ -6,6 +6,10 @@ const Answer = require("../models/Answer");
 
 const asyncHandler = require("../utils/asyncHandler");
 
+const { evaluateAnswer } = require("../services/evaluationService");
+
+// ---------------- SUBMIT ANSWERS ----------------
+
 // ---------------- SUBMIT ANSWERS ----------------
 
 const submitAnswers = asyncHandler(async (req, res) => {
@@ -14,7 +18,7 @@ const submitAnswers = asyncHandler(async (req, res) => {
   // ---------------- VALIDATION ----------------
 
   if (!interviewId || !answers || !answers.length) {
-    return res.status(400);
+    res.status(400);
 
     throw new Error("Interview ID and answers are required");
   }
@@ -24,7 +28,7 @@ const submitAnswers = asyncHandler(async (req, res) => {
   const interview = await Interview.findById(interviewId);
 
   if (!interview) {
-    return res.status(404);
+    res.status(404);
 
     throw new Error("Interview Not Found");
   }
@@ -32,7 +36,7 @@ const submitAnswers = asyncHandler(async (req, res) => {
   // ---------------- SECURITY CHECK ----------------
 
   if (interview.user.toString() !== req.user._id.toString()) {
-    return res.status(401);
+    res.status(401);
 
     throw new Error("Not Authorized");
   }
@@ -42,10 +46,21 @@ const submitAnswers = asyncHandler(async (req, res) => {
   const savedAnswers = [];
 
   for (const item of answers) {
-    // validate question exists
+    // ---------- FIND QUESTION ----------
+
     const question = await Question.findById(item.questionId);
 
     if (!question) continue;
+
+    // ---------- AI EVALUATION ----------
+
+    const evaluation = await evaluateAnswer({
+      question: question.question,
+
+      answer: item.answer,
+    });
+
+    // ---------- SAVE ANSWER ----------
 
     const savedAnswer = await Answer.create({
       interview: interviewId,
@@ -53,6 +68,10 @@ const submitAnswers = asyncHandler(async (req, res) => {
       question: item.questionId,
 
       answer: item.answer,
+
+      score: evaluation.score,
+
+      feedback: evaluation.feedback,
     });
 
     savedAnswers.push(savedAnswer);
@@ -67,6 +86,43 @@ const submitAnswers = asyncHandler(async (req, res) => {
   });
 });
 
+// ------------------- Get Interview Results ------------
+
+const getInterviewResults = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+
+  // -------------- Find Answer ----------------
+
+  const answers = await Answer.find({
+    interview: id,
+  }).populate("question", "question type");
+
+  if (!answers.length) {
+    res.status(404);
+
+    throw new Error("No interview results found");
+  }
+
+  // -------------- Calculate total score ------------
+
+  const totalScore = answers.reduce((acc, item) =>
+    acc + item.score, 0
+  );
+
+  const averageScore = totalScore / answers.length;
+
+  res.json({
+    totalQuestions: answers.length,
+
+    totalScore,
+
+    averageScore: Number(averageScore.toFixed(1)),
+
+    answers,
+  });
+});
+
 module.exports = {
   submitAnswers,
+  getInterviewResults,
 };

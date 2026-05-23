@@ -22,47 +22,48 @@ import Coding from "../pages/coding/Coding";
 
 import ProtectedRoute from "./ProtectedRoute";
 import InterviewSession from "../pages/interview/InterviewSession";
+import InterviewResult from "../pages/interview/InterviewResult";
 
 const AppRoutes = () => {
-    return (
-        <BrowserRouter>
-            <Routes>
-                {/* Public Routes */}
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* Public Routes */}
 
-                <Route path="/" element={<Home />} />
+        <Route path="/" element={<Home />} />
 
-                <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<Login />} />
 
-                <Route path="/register" element={<Register />} />
+        <Route path="/register" element={<Register />} />
 
-                {/* Protected Layout Routes */}
+        {/* Protected Layout Routes */}
 
-                <Route
-                    element={
-                        <ProtectedRoute>
-                            <DashboardLayout />
-                        </ProtectedRoute>
-                    }>
+        <Route
+          element={
+            <ProtectedRoute>
+              <DashboardLayout />
+            </ProtectedRoute>
+          }
+        >
+          <Route path="/dashboard" element={<Dashboard />} />
 
+          <Route path="/interview" element={<Interview />} />
 
-                    <Route path="/dashboard" element={<Dashboard />} />
+          <Route path="/interviews/:id" element={<InterviewDetails />} />
 
-                    <Route path="/interview" element={<Interview />} />
+          <Route path="/interview/session/:id" element={<InterviewSession />} />
 
-                    <Route path="/interviews/:id" element={<InterviewDetails />} />
+          <Route path="/analytics" element={<Analytics />} />
 
-                    <Route path="/interview/session/:id" element={<InterviewSession />} />
+          <Route path="/coding" element={<Coding />} />
 
-                    <Route path="/analytics" element={<Analytics />} />
+          <Route path="/settings" element={<Settings />} />
 
-                    <Route path="/coding" element={<Coding />} />
-
-                    <Route path="/settings" element={<Settings />} />
-                </Route>
-
-            </Routes>
-        </BrowserRouter>
-    );
+          <Route path="/interview/result/:id" element={<InterviewResult />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
 };
 
 export default AppRoutes;

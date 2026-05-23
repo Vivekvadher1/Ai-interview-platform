@@ -16,10 +16,16 @@ const generateInterviewQuestions = asyncHandler(async (req, res) => {
     }
 
     // Security check
+
     if (interview.user.toString() !== req.user._id.toString()) {
         return res.status(401);
         throw new Error("Not Authorized");
     }
+
+    // ----------- Delete Old Question -----------
+    await Question.deleteMany({
+        interview: interview._id,
+    })
 
     // Generate AI Response
 

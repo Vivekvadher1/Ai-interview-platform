@@ -6,7 +6,7 @@ interface SubmitAnswerPayload {
     answer: string;
 }
 
-export const sumbitAnswers = async (
+export const submitAnswers = async (
     interviewId: string,
 
     answers: SubmitAnswerPayload[],
