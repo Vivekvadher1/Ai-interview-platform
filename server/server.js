@@ -12,6 +12,8 @@ const interviewRoutes = require("./src/routes/interviewRoutes");
 
 const aiRoutes = require("./src/routes/aiRoutes");
 
+const answerRoutes = require("./src/routes/answerRoutes");
+
 const { errorHandler, notFound } = require("./src/middleware/errorMiddleware");
 
 const app = express();
@@ -28,16 +30,18 @@ app.use("/api/interviews", interviewRoutes);
 
 app.use("/api/ai", aiRoutes);
 
-app.use(express.urlencoded({
+app.use("/api/answers", answerRoutes);
+
+app.use(
+  express.urlencoded({
     extended: true,
-}));
+  }),
+);
 
 app.use((req, res) => {
-    res.status(404);
+  res.status(404);
 
-    throw new Error(
-        "Route Not Found"
-    );
+  throw new Error("Route Not Found");
 });
 
 app.use(notFound);
@@ -45,13 +49,13 @@ app.use(notFound);
 app.use(errorHandler);
 
 app.get("/", (req, res) => {
-    res.json({
-        message: "API Running",
-    });
+  res.json({
+    message: "API Running",
+  });
 });
 
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
-    console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT}`);
 });

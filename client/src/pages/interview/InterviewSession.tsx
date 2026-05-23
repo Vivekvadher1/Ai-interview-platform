@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import { getInterviewQuestions } from "../../services/interviewService";
+import { sumbitAnswers } from "../../services/answerService";
 
 type Question = {
     _id: string;
@@ -42,19 +43,29 @@ const InterviewSession = () => {
         try {
             setSubmitting(true);
 
-            console.log({
-                interviewId: id,
-                questions,
-                answers: finalAnswers,
-            });
+            if (!id) {
+                return
+            }
 
-            /**
-             * SUBMIT API HERE
-             */
+            // --------------  Format Answers  --------------
+            const formattedAnswers = questions.map(
+                (question, index) => ({
+                    questionId: question._id,
 
-            // await submitInterview(...)
+                    answer: finalAnswers[index] || "",
+                })
+            )
+
+            // ----------- Api Call ---------
+            const data = await sumbitAnswers(
+                id,
+                formattedAnswers
+            )
+
+            console.log(data);
 
             navigate("/dashboard");
+
         } catch (error) {
             console.log(error);
         } finally {
