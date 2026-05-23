@@ -1,164 +1,113 @@
-const bcrypt =
-  require("bcryptjs");
+const bcrypt = require("bcryptjs");
 
-const jwt =
-  require("jsonwebtoken");
+const User = require("../models/User");
 
-const User =
-  require("../models/User");
-
-const asyncHandler =
-  require("../utils/asyncHandler");
+const asyncHandler = require("../utils/asyncHandler");
 
 // Generate JWT
 
-const generateToken =
-  (id) => {
+const generateToken = require("../utils/generateToken");
 
-    return jwt.sign(
-      { id },
-      process.env.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
-  };
+// --------------- Register User ------------------
 
-// Register User
+const registerUser = asyncHandler(async (req, res) => {
+  const { name, email, password } = req.body;
 
-const registerUser =
-  asyncHandler(
-    async (req, res) => {
+  // ---------- Validation ----------
 
-      const {
-        name,
-        email,
-        password,
-      } = req.body;
+  if (!name || !email || !password) {
+    res.status(400);
 
-      if (
-        !name ||
-        !email ||
-        !password
-      ) {
+    throw new Error("All fields are required");
+  }
 
-        res.status(400);
+  // ---------- Check Existing User ----------
 
-        throw new Error(
-          "All fields are required"
-        );
-      }
+  const existingUser = await User.findOne({
+    email,
+  });
 
-      const existingUser =
-        await User.findOne({
-          email,
-        });
+  if (existingUser) {
+    res.status(400);
 
-      if (existingUser) {
+    throw new Error("User already exists");
+  }
 
-        res.status(400);
+  // ---------- Hash Password ----------
 
-        throw new Error(
-          "User already exists"
-        );
-      }
+  const salt = await bcrypt.genSalt(10);
 
-      const salt =
-        await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
 
-      const hashedPassword =
-        await bcrypt.hash(
-          password,
-          salt
-        );
+  // ---------- Create User ----------
+  const user = await User.create({
+    name,
+    email,
+    password: hashedPassword,
+  });
 
-      const user =
-        await User.create({
-          name,
-          email,
-          password:
-            hashedPassword,
-        });
+  res.status(201).json({
+    token: generateToken(user._id),
 
-      res.status(201).json({
-        token:
-          generateToken(
-            user._id
-          ),
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+    },
+  });
+});
 
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-        },
-      });
-    }
-  );
+// ------------------ Login User --------------------
 
-// Login User
+const loginUser = asyncHandler(async (req, res) => {
+  const { email, password } = req.body;
 
-const loginUser =
-  asyncHandler(
-    async (req, res) => {
+  // ---------- Validation ----------
 
-      const {
-        email,
-        password,
-      } = req.body;
+  if (!email || !password) {
+    res.status(400);
 
-      const user =
-        await User.findOne({
-          email,
-        });
+    throw new Error("Email and Password are required");
+  }
 
-      if (!user) {
+  // ---------- Find User ----------
 
-        res.status(400);
+  const user = await User.findOne({
+    email,
+  });
 
-        throw new Error(
-          "Invalid credentials"
-        );
-      }
+  if (!user) {
+    res.status(400);
 
-      const isMatch =
-        await bcrypt.compare(
-          password,
-          user.password
-        );
+    throw new Error("Invalid credentials");
+  }
 
-      if (!isMatch) {
+  // ---------- Compare Password ----------
 
-        res.status(400);
+  const isMatch = await bcrypt.compare(password, user.password);
 
-        throw new Error(
-          "Invalid credentials"
-        );
-      }
+  if (!isMatch) {
+    res.status(401);
 
-      res.json({
-        token:
-          generateToken(
-            user._id
-          ),
+    throw new Error("Invalid credentials");
+  }
 
-        user: {
-          id: user._id,
-          name: user.name,
-          email: user.email,
-        },
-      });
-    }
-  );
+  res.json({
+    token: generateToken(user._id),
 
-// Current User
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+    },
+  });
+});
 
-const getCurrentUser =
-  asyncHandler(
-    async (req, res) => {
+// ------------------ Current User -------------
 
-      res.json(req.user);
-    }
-  );
+const getCurrentUser = asyncHandler(async (req, res) => {
+  res.json(req.user);
+});
 
 module.exports = {
   registerUser,

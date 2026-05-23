@@ -1,6 +1,7 @@
+import type { Interview, Question } from "../types/interview";
 import api from "./api";
 
-export const createInterview = async (interviewData: {
+interface CreateInterviewPayload {
   role: string;
 
   experience: number;
@@ -8,29 +9,48 @@ export const createInterview = async (interviewData: {
   difficulty: string;
 
   technologies: string[];
-}) => {
-  const response = await api.post("/interviews", interviewData);
+}
 
-  return response.data;
-};
+export const createInterview =
+  async (interviewData: CreateInterviewPayload
 
-export const getInterviews = async () => {
-  const response = await api.get("/interviews");
+  ): Promise<Interview> => {
 
-  return response.data;
-};
+    const response = await api.post("/interviews", interviewData);
 
-export const getInterviewById = async (id: string) => {
-  const response = await api.get(`/interviews/${id}`);
+    return response.data;
+  };
 
-  return response.data;
-};
+export const getInterviews =
+  async (): Promise<Interview[]> => {
+
+    const response = await api.get("/interviews");
+
+    return response.data;
+  };
+
+export const getInterviewById =
+  async (
+    id: string
+  ): Promise<Interview> => {
+
+    const response =
+      await api.get(
+        `/interviews/${id}`
+      );
+
+    return response.data;
+  };
 
 export const getInterviewQuestions =
-  async (interviewId: string) => {
-    const response = await api.get(
-      `/ai/${interviewId}/questions`
-    );
+  async (
+    interviewId: string
+  ): Promise<Question[]> => {
+
+    const response =
+      await api.get(
+        `/ai/${interviewId}/questions`
+      );
 
     return response.data;
   };

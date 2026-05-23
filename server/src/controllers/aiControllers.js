@@ -1,72 +1,78 @@
 const Interview = require("../models/Interview");
 const Question = require("../models/Question");
-const { generateQuestions } = require("../services/aiServices");
+const Answer = require("../models/Answer");
+
+const { generateQuestions } = require("../services/aiService");
 const asyncHandler = require("../utils/asyncHandler");
 
+// ----------------- Generate Interview Questions -------------
 const generateInterviewQuestions = asyncHandler(async (req, res) => {
-    const { interviewId } = req.body;
+  const { interviewId } = req.body;
 
-    // Find Interview
-    const interview = await Interview.findById(interviewId);
+  // ------------- Validate Interview ----------------
+  const interview = await Interview.findById(interviewId);
 
-    if (!interview) {
-        return res.status(404).json({
-            message: "Interview not Scheduled",
-        });
-    }
+  if (!interview) {
+    res.status(404);
+    throw new Error("Interview not Scheduled");
+  }
 
-    // Security check
+  // ----------------------- Authorization --------------
 
-    if (interview.user.toString() !== req.user._id.toString()) {
-        return res.status(401);
-        throw new Error("Not Authorized");
-    }
+  if (interview.user.toString() !== req.user._id.toString()) {
+    res.status(401);
+    throw new Error("Not Authorized");
+  }
 
-    // ----------- Delete Old Question -----------
-    await Question.deleteMany({
-        interview: interview._id,
-    })
+  // ----------- Remove Old Question & Answer -----------
+  await Question.deleteMany({
+    interview: interview._id,
+  });
 
-    // Generate AI Response
+  await Answer.deleteMany({
+    interview: interview._id,
+  });
 
-    const aiResponse = await generateQuestions({
-        role: interview.role,
-        experience: interview.experience,
-        difficulty: interview.difficulty,
-        technologies: interview.technologies,
+  // ---------------- Generate AI Questions --------------
+
+  const aiQuestions = await generateQuestions({
+    role: interview.role,
+    experience: interview.experience,
+    difficulty: interview.difficulty,
+    technologies: interview.technologies,
+  });
+
+  // // Split Question
+  // const questionLines = aiQuestions;
+
+  // Save to Database
+  const savedQuestions = [];
+
+  for (const item of aiQuestions) {
+    const savedQuestion = await Question.create({
+      interview: interview._id,
+      question: item.question,
+      type: "Technical",
     });
 
-    // Split Question
-    const questionLines = aiResponse;
+    savedQuestion.push(savedQuestion);
+  }
 
-    // Save to Database
-    const savedQuestion = [];
-
-    for (const item of questionLines) {
-        const question = await Question.create({
-            interview: interview._id,
-            question: item.question,
-            type: "Technical",
-        });
-
-        savedQuestion.push(question);
-    }
-
-    res.json(savedQuestion);
+  res.status(201).json(savedQuestions);
 });
 
+// -------------------- Get Interview Questions ------------
 const getInterviewQuestions = asyncHandler(async (req, res) => {
+  const { interviewId } = req.params;
 
-    const {interviewId} = req.params;
+  const questions = await Question.find({
+    interview: interviewId,
+  });
 
-    const questions = await Question.find({
-        interview: interviewId,
-    });
-
-    res.json(questions);
+  res.json(questions);
 });
 
 module.exports = {
-    generateInterviewQuestions,
-    getInterviewQuestions,
+  generateInterviewQuestions,
+  getInterviewQuestions,
 };

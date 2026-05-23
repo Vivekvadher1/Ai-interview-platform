@@ -5,7 +5,7 @@ const api = axios.create({
     "http://localhost:5000/api",
 });
 
-// Attach token automatically
+// ------------- Attach JWT Token ---------
 
 api.interceptors.request.use(
   (config) => {
@@ -14,7 +14,6 @@ api.interceptors.request.use(
         "token"
       );
 
-          console.log("TOKEN:", token);  // Test
     if (token) {
       config.headers.Authorization =
         `Bearer ${token}`;

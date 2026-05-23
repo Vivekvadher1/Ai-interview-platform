@@ -57,13 +57,9 @@
 //     generateQuestions,
 // };
 
-const OpenAI = require("openai");
+const client = require("./aiClient");
 
-const client = new OpenAI({
-  apiKey: process.env.GROQ_API_KEY,
-
-  baseURL: "https://api.groq.com/openai/v1",
-});
+// ------------------ Generate Interview Questions -------------
 
 const generateQuestions = async ({
   role,
@@ -72,26 +68,26 @@ const generateQuestions = async ({
   technologies,
 }) => {
   const prompt = `
-Generate 5 technical interview questions.
+    Generate 5 technical interview questions.
 
-Role: ${role}
-Experience: ${experience} years
-Difficulty: ${difficulty}
-Technologies: ${(technologies || []).join(", ")}
+      Role: ${role}
+      Experience: ${experience} years
+      Difficulty: ${difficulty}
+      Technologies: ${(technologies || []).join(", ")}
 
-IMPORTANT:
-Return ONLY valid JSON.
+      IMPORTANT:
+      Return ONLY valid JSON.
 
-Format:
-[
-  {
-    "question": "Explain React hooks"
-  }
-]
+      Format:
+      [
+        {
+          "question": "Explain React hooks"
+        }
+      ]
 
-Do not add markdown.
-Do not add explanation.
-`;
+        Do not add markdown.
+    Do not add explanation.
+      `;
 
   const response = await client.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -106,15 +102,27 @@ Do not add explanation.
     temperature: 0.7,
   });
 
+  // ---------- AI Response ----------
+
   const content = response.choices[0].message.content;
 
-   // Clean markdown if AI adds it
+  // ---------- Cleanup ----------
   const cleanedContent = content
     .replace(/```json/g, "")
     .replace(/```/g, "")
     .trim();
 
-  return JSON.parse(cleanedContent);
+  // ---------- PARSE JSON ----------
+
+  try {
+    return JSON.parse(cleanedContent);
+  } catch (error) {
+    console.log("AI QUESTION PARSE ERROR:");
+
+    console.log(cleanedContent);
+
+    throw new Error("Invalid AI response format");
+  }
 };
 
 module.exports = {

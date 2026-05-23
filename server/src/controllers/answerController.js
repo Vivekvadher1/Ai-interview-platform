@@ -8,9 +8,7 @@ const asyncHandler = require("../utils/asyncHandler");
 
 const { evaluateAnswer } = require("../services/evaluationService");
 
-// ---------------- SUBMIT ANSWERS ----------------
-
-// ---------------- SUBMIT ANSWERS ----------------
+// ---------------- Submit Interview Answers ----------------
 
 const submitAnswers = asyncHandler(async (req, res) => {
   const { interviewId, answers } = req.body;
@@ -33,13 +31,19 @@ const submitAnswers = asyncHandler(async (req, res) => {
     throw new Error("Interview Not Found");
   }
 
-  // ---------------- SECURITY CHECK ----------------
+  // ---------------- Authorization ----------------
 
   if (interview.user.toString() !== req.user._id.toString()) {
     res.status(401);
 
     throw new Error("Not Authorized");
   }
+
+  // ---------- Remove Old Answer ----------
+
+await Answer.deleteMany({
+  interview: interviewId,
+});
 
   // ---------------- SAVE ANSWERS ----------------
 
@@ -50,7 +54,11 @@ const submitAnswers = asyncHandler(async (req, res) => {
 
     const question = await Question.findById(item.questionId);
 
-    if (!question) continue;
+    if (!question) {
+      throw new Error(
+        "Question not found"
+      )
+    }
 
     // ---------- AI EVALUATION ----------
 
@@ -97,7 +105,12 @@ const getInterviewResults = asyncHandler(async (req, res) => {
     interview: id,
   }).populate("question", "question type");
 
-  if (!answers.length) {
+  // ---------- Remove Broken Answers ----------
+  const validAnswers = answers.filter(
+    (item) => item.question
+  )
+
+  if (!validAnswers.length) {
     res.status(404);
 
     throw new Error("No interview results found");
@@ -105,20 +118,20 @@ const getInterviewResults = asyncHandler(async (req, res) => {
 
   // -------------- Calculate total score ------------
 
-  const totalScore = answers.reduce((acc, item) =>
+  const totalScore = validAnswers.reduce((acc, item) =>
     acc + item.score, 0
   );
 
-  const averageScore = totalScore / answers.length;
+  const averageScore = totalScore / validAnswers.length;
 
   res.json({
-    totalQuestions: answers.length,
+    totalQuestions: validAnswers.length,
 
     totalScore,
 
     averageScore: Number(averageScore.toFixed(1)),
 
-    answers,
+    answers: validAnswers,
   });
 });
 

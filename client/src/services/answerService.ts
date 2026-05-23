@@ -1,10 +1,5 @@
+import type { SubmitAnswerPayload } from "../types/answer";
 import api from "./api";
-
-interface SubmitAnswerPayload {
-    questionId: string;
-
-    answer: string;
-}
 
 export const submitAnswers = async (
     interviewId: string,
@@ -15,6 +10,16 @@ export const submitAnswers = async (
         interviewId,
         answers,
     });
+
+    return response.data;
+};
+
+export const getInterviewResults = async (
+    interviewId: string
+) => {
+    const response = await api.get(
+        `/answers/interview/${interviewId}`
+    );
 
     return response.data;
 };
