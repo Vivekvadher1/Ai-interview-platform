@@ -53,13 +53,14 @@ const AppRoutes = () => {
 
           <Route path="/interview/session/:id" element={<InterviewSession />} />
 
+          <Route path="/interview/result/:id" element={<InterviewResult />} />
+
           <Route path="/analytics" element={<Analytics />} />
 
           <Route path="/coding" element={<Coding />} />
 
           <Route path="/settings" element={<Settings />} />
 
-          <Route path="/interview/result/:id" element={<InterviewResult />} />
         </Route>
       </Routes>
     </BrowserRouter>

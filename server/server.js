@@ -14,6 +14,8 @@ const aiRoutes = require("./src/routes/aiRoutes");
 
 const answerRoutes = require("./src/routes/answerRoutes");
 
+const analyticsRoutes = require("./src/routes/analyticsRoutes");
+
 const { errorHandler, notFound } = require("./src/middleware/errorMiddleware");
 
 const app = express();
@@ -31,6 +33,8 @@ app.use("/api/interviews", interviewRoutes);
 app.use("/api/ai", aiRoutes);
 
 app.use("/api/answers", answerRoutes);
+
+app.use("/api/analytics", analyticsRoutes);
 
 app.use(
   express.urlencoded({

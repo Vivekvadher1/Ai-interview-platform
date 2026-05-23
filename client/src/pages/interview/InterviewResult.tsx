@@ -6,31 +6,9 @@ import { LuBrain, LuBadgeCheck, LuSparkles } from "react-icons/lu";
 
 import { getInterviewResults } from "../../services/answerService";
 
-interface ResultAnswer {
-  _id: string;
-
-  answer: string;
-
-  score: number;
-
-  feedback: string;
-
-  question: {
-    question: string;
-
-    type: string;
-  };
-}
-
-interface ResultData {
-  totalQuestions: number;
-
-  totalScore: number;
-
-  averageScore: number;
-
-  answers: ResultAnswer[];
-}
+import type {
+  ResultData,
+} from "../../types/result";
 
 const InterviewResult = () => {
   const { id } = useParams();
@@ -40,6 +18,8 @@ const InterviewResult = () => {
   const [results, setResults] = useState<ResultData | null>(null);
 
   const [loading, setLoading] = useState(true);
+
+  const [error, setError] = useState("");
 
   // ---------------- FETCH RESULTS ----------------
 
@@ -51,8 +31,16 @@ const InterviewResult = () => {
         const data = await getInterviewResults(id);
 
         setResults(data);
-      } catch (error) {
+      } catch (error: unknown) {
+        
         console.log(error);
+
+        if (error instanceof Error) {
+          setError(error.message);
+        } else {
+          setError("Failed to load results");
+        }
+        
       } finally {
         setLoading(false);
       }
@@ -77,6 +65,16 @@ const InterviewResult = () => {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
         No results found.
+      </div>
+    );
+  }
+
+  // ---------------- Error Message --------------
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-slate-950 text-white flex items-center justify-center">
+        {error}
       </div>
     );
   }

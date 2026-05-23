@@ -3,6 +3,7 @@ const Question = require("../models/Question");
 const Answer = require("../models/Answer");
 
 const { generateQuestions } = require("../services/aiService");
+
 const asyncHandler = require("../utils/asyncHandler");
 
 // ----------------- Generate Interview Questions -------------
@@ -42,9 +43,6 @@ const generateInterviewQuestions = asyncHandler(async (req, res) => {
     technologies: interview.technologies,
   });
 
-  // // Split Question
-  // const questionLines = aiQuestions;
-
   // Save to Database
   const savedQuestions = [];
 
@@ -55,7 +53,7 @@ const generateInterviewQuestions = asyncHandler(async (req, res) => {
       type: "Technical",
     });
 
-    savedQuestion.push(savedQuestion);
+    savedQuestions.push(savedQuestion);
   }
 
   res.status(201).json(savedQuestions);

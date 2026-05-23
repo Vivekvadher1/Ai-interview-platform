@@ -57,6 +57,8 @@
 //     generateQuestions,
 // };
 
+// --------------- Groq Cloud -----------------
+
 const client = require("./aiClient");
 
 // ------------------ Generate Interview Questions -------------
@@ -126,5 +128,5 @@ const generateQuestions = async ({
 };
 
 module.exports = {
-  generateQuestions,
+  generateQuestions,  
 };

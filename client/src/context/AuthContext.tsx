@@ -1,20 +1,28 @@
 /* eslint-disable react-refresh/only-export-components */
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState
+} from "react";
 
 // API function to fetch currently logged-in user
 import { getCurrentUser } from "../services/authService";
 
-// User object shape
+// ---------------- User Type ----------------
 interface User {
   _id: string;
   name?: string;
   email: string;
 }
 
-// Context structure
+// ------------------ Context type ---------------
 interface AuthContextType {
   user: User | null;
+
+  loading: boolean;
 
   // Save token + user after login
   login: (token: string, userData: User) => void;
@@ -23,15 +31,26 @@ interface AuthContextType {
   logout: () => void;
 }
 
-// Create Context
+// ------------------ Create Context ------------------
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Provider wraps whole app
-export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+// ------------------ Provider ----------------
+export const AuthProvider = ({
+  children
+}: {
+  children: React.ReactNode
+}) => {
+
   const [user, setUser] = useState<User | null>(null);
 
-  // Login function
-  const login = (token: string, userData: User) => {
+  const [loading, setLoading] = useState(true);
+
+  // ---------------- Login ----------------
+  const login = (
+    token: string,
+    userData: User
+  ) => {
+
     // Save JWT token
     localStorage.setItem("token", token);
 
@@ -39,39 +58,49 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setUser(userData);
   };
 
-  // Logout function
-  const logout = () => {
+  // ---------------- Logout ----------------
+  const logout = useCallback(() => {
     // remove token from browser storage
     localStorage.removeItem("token");
 
     // Clean user state
     setUser(null);
-  };
+  }, [])
 
-  // Session restoration
+  // ---------------- Restore Session ----------------
+
   useEffect(() => {
     const loadUser = async () => {
-      const token = localStorage.getItem("token");
-
-      if (!token) return;
-
       try {
+
+        const token = localStorage.getItem("token");
+
+        if (!token) {
+          setLoading(false);
+          return;
+        };
+
+
         const userData = await getCurrentUser();
 
         setUser(userData);
+
       } catch (error) {
         console.log(error);
         logout();
+      } finally {
+        setLoading(false)
       }
     };
 
     loadUser();
-  }, []);
+  }, [logout]);
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        loading,
         login,
         logout,
       }}
@@ -81,12 +110,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
 };
 
-// Custom hook
+// ---------------- Custom Hook ----------------
 export const useAuth = () => {
   const context = useContext(AuthContext);
 
   if (!context) {
-    throw new Error("useAuth must be used inside AuthProvider");
+    throw new Error(
+      "useAuth must be used inside AuthProvider"
+    );
   }
 
   return context;
