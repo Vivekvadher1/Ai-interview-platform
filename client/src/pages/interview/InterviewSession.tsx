@@ -11,7 +11,7 @@ import {
   showSuccessToast,
 } from "../../utils/toast";
 
-import InterviewTimer from "../../components/interview/InterviewTimer";
+import InterviewTimer from "./InterviewTimer";
 
 type Question = {
   _id: string;

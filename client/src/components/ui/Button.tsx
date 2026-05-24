@@ -1,7 +1,8 @@
+import type { ReactNode } from "react";
 import { theme } from "../../styles/theme";
 
 interface ButtonProps {
-  label: string;
+  label: ReactNode;
 
   type?: "button" | "submit";
 
