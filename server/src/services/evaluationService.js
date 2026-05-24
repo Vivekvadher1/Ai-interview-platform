@@ -46,35 +46,41 @@ Rules:
 - No explanation outside JSON
 `;
 
-  const response = await client.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
-
-    messages: [
-      {
-        role: "user",
-        content: prompt,
-      },
-    ],
-
-    temperature: 0.3,
-  });
-
-  // ---------- AI Response ----------
-
-  const content = response.choices[0].message.content;
-
-  // ---------- Cleanup ----------
-
-  const cleanedContent = content
-    .replace(/```json/g, "")
-    .replace(/```/g, "")
-    .trim();
-
   try {
-    return JSON.parse(cleanedContent);
+    const response = await client.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
 
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+
+      temperature: 0.3,
+    });
+
+    // ---------- AI Response ----------
+
+    const content = response.choices[0].message.content;
+
+    // ---------- Cleanup ----------
+
+    const cleanedContent = content
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
+      .trim();
+
+    const match = cleanedContent.match(/\{[\s\S]*\}/);
+
+    if (!match) {
+      throw new Error("Invalid AI response format");
+    }
+
+    return JSON.parse(match[0]);
   } catch (error) {
-    console.log(error);
+
+    console.log("Evaluation Error:", error.message);
 
     return {
       score: 0,
@@ -86,8 +92,7 @@ Rules:
       problemSolving: 0,
       confidence: 0,
       recommendation: "No recommendation available",
-    }
-
+    };
   }
 };
 

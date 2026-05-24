@@ -1,19 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
 import { useNavigate, useParams } from "react-router-dom";
 
 import { getInterviewQuestions } from "../../services/interviewService";
+
 import { submitAnswers } from "../../services/answerService";
-import { showErrorToast, showSuccessToast } from "../../utils/toast";
+
+import {
+  showErrorToast,
+  showSuccessToast,
+} from "../../utils/toast";
+
+import InterviewTimer from "../../components/interview/InterviewTimer";
 
 type Question = {
   _id: string;
+
   question: string;
 };
 
 const InterviewSession = () => {
   const navigate = useNavigate();
-
-  // ---------------- ROUTE PARAMS ----------------
 
   const { id } = useParams();
 
@@ -21,7 +28,8 @@ const InterviewSession = () => {
 
   const [questions, setQuestions] = useState<Question[]>([]);
 
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [currentQuestionIndex, setCurrentQuestionIndex] =
+    useState(0);
 
   const [answers, setAnswers] = useState<string[]>([]);
 
@@ -29,13 +37,28 @@ const InterviewSession = () => {
 
   const [submitting, setSubmitting] = useState(false);
 
+  // ---------------- PREVENT MULTIPLE SUBMITS ----------------
+
+  const hasSubmittedRef = useRef(false);
+
   // ---------------- CURRENT ANSWER ----------------
 
-  const currentAnswer = answers[currentQuestionIndex] || "";
+  const currentAnswer =
+    answers[currentQuestionIndex] || "";
 
-  // ---------------- FETCH QUESTIONS ----------------
+  // ---------------- FINISH INTERVIEW ----------------
 
-  const finishInterview = async (finalAnswers: string[]) => {
+  const finishInterview = async (
+    finalAnswers: string[]
+  ) => {
+    // ---------- BLOCK MULTIPLE CALLS ----------
+
+    if (hasSubmittedRef.current) {
+      return;
+    }
+
+    hasSubmittedRef.current = true;
+
     try {
       setSubmitting(true);
 
@@ -43,17 +66,22 @@ const InterviewSession = () => {
         return;
       }
 
-      // --------------  Format Answers  --------------
-      const formattedAnswers = questions.map((question, index) => ({
-        questionId: question._id,
+      // ---------- FORMAT ANSWERS ----------
 
-        answer: finalAnswers[index] || "",
-      }));
+      const formattedAnswers = questions.map(
+        (question, index) => ({
+          questionId: question._id,
 
-      // ----------- Api Call ---------
-      const data = await submitAnswers(id, formattedAnswers);
+          answer: finalAnswers[index] || "",
+        })
+      );
 
-      console.log(data);
+      // ---------- API CALL ----------
+
+      await submitAnswers(
+        id,
+        formattedAnswers
+      );
 
       showSuccessToast(
         "Interview submitted successfully 🎉"
@@ -63,6 +91,8 @@ const InterviewSession = () => {
     } catch (error) {
       console.log(error);
 
+      hasSubmittedRef.current = false;
+
       showErrorToast(
         "Failed to submit interview"
       );
@@ -71,6 +101,22 @@ const InterviewSession = () => {
     }
   };
 
+  // ---------------- TIMER END ----------------
+
+  const handleTimeUp = () => {
+    if (hasSubmittedRef.current) {
+      return;
+    }
+
+    showErrorToast(
+      "Time is up. Interview submitted automatically."
+    );
+
+    finishInterview(answers);
+  };
+
+  // ---------------- FETCH QUESTIONS ----------------
+
   useEffect(() => {
     const fetchQuestions = async () => {
       try {
@@ -78,7 +124,8 @@ const InterviewSession = () => {
 
         if (!id) return;
 
-        const data = await getInterviewQuestions(id);
+        const data =
+          await getInterviewQuestions(id);
 
         setQuestions(data);
       } catch (error) {
@@ -93,21 +140,27 @@ const InterviewSession = () => {
 
   // ---------------- CURRENT QUESTION ----------------
 
-  const currentQuestion = questions[currentQuestionIndex];
+  const currentQuestion =
+    questions[currentQuestionIndex];
 
   // ---------------- PROGRESS ----------------
 
   const progress =
     questions.length > 0
-      ? ((currentQuestionIndex + 1) / questions.length) * 100
+      ? ((currentQuestionIndex + 1) /
+        questions.length) *
+      100
       : 0;
 
   // ---------------- HANDLE ANSWER CHANGE ----------------
 
-  const handleAnswerChange = (value: string) => {
+  const handleAnswerChange = (
+    value: string
+  ) => {
     const updatedAnswers = [...answers];
 
-    updatedAnswers[currentQuestionIndex] = value;
+    updatedAnswers[currentQuestionIndex] =
+      value;
 
     setAnswers(updatedAnswers);
   };
@@ -117,7 +170,10 @@ const InterviewSession = () => {
   const handleNextQuestion = () => {
     if (!currentAnswer.trim()) return;
 
-    if (currentQuestionIndex < questions.length - 1) {
+    if (
+      currentQuestionIndex <
+      questions.length - 1
+    ) {
       setCurrentQuestionIndex((prev) => prev + 1);
     } else {
       finishInterview(answers);
@@ -135,16 +191,27 @@ const InterviewSession = () => {
   // ---------------- KEYBOARD SHORTCUT ----------------
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey && e.key === "Enter") {
+    const handleKeyDown = (
+      e: KeyboardEvent
+    ) => {
+      if (
+        e.ctrlKey &&
+        e.key === "Enter"
+      ) {
         handleNextQuestion();
       }
     };
 
-    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener(
+      "keydown",
+      handleKeyDown
+    );
 
     return () => {
-      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener(
+        "keydown",
+        handleKeyDown
+      );
     };
   });
 
@@ -158,7 +225,7 @@ const InterviewSession = () => {
     );
   }
 
-  // ---------------- EMPTY STATE ----------------
+  // ---------------- EMPTY ----------------
 
   if (!questions.length) {
     return (
@@ -178,21 +245,30 @@ const InterviewSession = () => {
 
   return (
     <div className="min-h-screen bg-slate-950 text-white flex justify-center px-4 py-10">
-      {/* MAIN CONTAINER */}
       <div className="w-full max-w-4xl">
         {/* HEADER */}
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold">AI Interview Session</h1>
 
-          <p className="text-slate-400 mt-2">Answer carefully and clearly</p>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold">
+            AI Interview Session
+          </h1>
+
+          <p className="text-slate-400 mt-2">
+            Answer carefully and clearly
+          </p>
         </div>
 
         {/* PROGRESS */}
+
         <div className="mb-8">
           <div className="flex justify-between text-sm text-slate-400 mb-2">
-            <span>Question {currentQuestionIndex + 1}</span>
+            <span>
+              Question {currentQuestionIndex + 1}
+            </span>
 
-            <span>{questions.length} Total</span>
+            <span>
+              {questions.length} Total
+            </span>
           </div>
 
           <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -205,7 +281,17 @@ const InterviewSession = () => {
           </div>
         </div>
 
+        {/* TIMER */}
+
+        <div className="mb-6">
+          <InterviewTimer
+            durationInMinutes={15}
+            onTimeUp={handleTimeUp}
+          />
+        </div>
+
         {/* QUESTION CARD */}
+
         <div
           className="
             bg-slate-900/70
@@ -216,17 +302,16 @@ const InterviewSession = () => {
             backdrop-blur-xl
           "
         >
-          {/* LABEL */}
           <p className="text-sm text-purple-400 mb-4 font-medium">
             Current Question
           </p>
 
-          {/* QUESTION */}
           <h2 className="text-2xl font-semibold leading-relaxed">
-            {currentQuestion?.question}
+            {currentQuestion.question}
           </h2>
 
-          {/* ANSWER BOX */}
+          {/* ANSWER */}
+
           <div className="mt-8">
             <label className="block text-sm text-slate-400 mb-3">
               Your Answer
@@ -234,7 +319,11 @@ const InterviewSession = () => {
 
             <textarea
               value={currentAnswer}
-              onChange={(e) => handleAnswerChange(e.target.value)}
+              onChange={(e) =>
+                handleAnswerChange(
+                  e.target.value
+                )
+              }
               placeholder="Type your answer here..."
               rows={8}
               className="
@@ -258,11 +347,14 @@ const InterviewSession = () => {
           </div>
 
           {/* BUTTONS */}
+
           <div className="flex items-center justify-between mt-8">
-            {/* PREVIOUS */}
             <button
               onClick={handlePreviousQuestion}
-              disabled={currentQuestionIndex === 0}
+              disabled={
+                currentQuestionIndex === 0 ||
+                submitting
+              }
               className="
                 px-5 py-3
                 rounded-xl
@@ -276,10 +368,12 @@ const InterviewSession = () => {
               Previous
             </button>
 
-            {/* NEXT */}
             <button
               onClick={handleNextQuestion}
-              disabled={!currentAnswer.trim() || submitting}
+              disabled={
+                !currentAnswer.trim() ||
+                submitting
+              }
               className="
                 px-6 py-3
                 rounded-xl
@@ -294,9 +388,11 @@ const InterviewSession = () => {
               {submitting ? (
                 <>
                   <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+
                   Submitting...
                 </>
-              ) : currentQuestionIndex === questions.length - 1 ? (
+              ) : currentQuestionIndex ===
+                questions.length - 1 ? (
                 "Finish Interview"
               ) : (
                 "Next Question"

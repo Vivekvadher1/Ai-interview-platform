@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { useState } from "react";
 import { loginUser } from "../../services/authService";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 // import Button from "../../components/ui/Button";
 
 const Login = () => {
@@ -25,9 +26,18 @@ const Login = () => {
       const data = await loginUser(email, password);
 
       login(data.token, data.user);
+
+      showSuccessToast(
+        "Login Succsessfully"
+      );
+
       navigate("/dashboard");
     } catch (error) {
       console.log(error);
+
+      showErrorToast(
+        "Invalid credentials"
+      )
     } finally {
       setLoading(false);
     }

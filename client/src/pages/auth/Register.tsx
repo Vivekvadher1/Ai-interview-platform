@@ -7,6 +7,7 @@ import { useAuth } from "../../context/AuthContext";
 import Button from "../../components/ui/Button";
 
 import { registerUser } from "../../services/authService";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 const Register = () => {
   // FORM STATE
@@ -35,10 +36,14 @@ const Register = () => {
       // Save auth
       login(data.token, data.user);
 
+      showSuccessToast("Register Successfully");
+
       // Redirect dashboard
       navigate("/dashboard");
     } catch (error) {
       console.log(error);
+
+      showErrorToast("Invalid credentials");
     }
   };
 
@@ -83,11 +88,7 @@ const Register = () => {
 
           {/* BUTTON */}
 
-          <Button
-            type="submit"
-            label="Register"
-           
-          />
+          <Button type="submit" label="Register" />
         </form>
       </div>
     </div>

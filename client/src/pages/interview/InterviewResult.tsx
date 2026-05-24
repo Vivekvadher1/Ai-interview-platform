@@ -8,7 +8,7 @@ import {
   LuSparkles,
   LuTrendingUp,
   LuCircleCheckBig,
-  LuCircleX,
+  
 } from "react-icons/lu";
 
 import { motion } from "framer-motion";
@@ -54,7 +54,7 @@ const InterviewResult = () => {
     fetchResults();
   }, [id]);
 
-  // ---------------- PERFORMANCE LABEL ----------------
+  // ---------------- PERFORMANCE ----------------
 
   const performance = useMemo(() => {
     if (!results) return "Average";
@@ -75,24 +75,7 @@ const InterviewResult = () => {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#020617] flex items-center justify-center text-white">
-        <div className="flex flex-col items-center gap-5">
-          <div
-            className="
-              w-16 h-16
-              rounded-3xl
-              bg-violet-500/10
-              border border-violet-500/20
-              flex items-center justify-center
-              animate-pulse
-            "
-          >
-            <LuSparkles className="text-3xl text-violet-400" />
-          </div>
-
-          <p className="text-slate-400 text-lg">
-            Loading Results...
-          </p>
-        </div>
+        Loading Results...
       </div>
     );
   }
@@ -101,33 +84,8 @@ const InterviewResult = () => {
 
   if (error) {
     return (
-      <div className="min-h-screen bg-[#020617] flex items-center justify-center px-4">
-        <div
-          className="
-            max-w-lg
-            w-full
-
-            rounded-[32px]
-
-            border border-red-500/20
-
-            bg-red-500/10
-
-            p-10
-
-            text-center
-          "
-        >
-          <LuCircleX className="mx-auto text-5xl text-red-400" />
-
-          <h2 className="text-3xl font-black mt-6 text-white">
-            Failed to Load
-          </h2>
-
-          <p className="text-slate-300 mt-4">
-            {error}
-          </p>
-        </div>
+      <div className="min-h-screen bg-[#020617] flex items-center justify-center text-white">
+        {error}
       </div>
     );
   }
@@ -143,114 +101,22 @@ const InterviewResult = () => {
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#020617] text-white px-4 py-10">
-      {/* BACKGROUND GLOW */}
-
-      <div
-        className="
-          absolute
-          top-0
-          left-0
-
-          w-[420px]
-          h-[420px]
-
-          rounded-full
-
-          bg-violet-600/10
-
-          blur-[140px]
-        "
-      />
-
-      <div
-        className="
-          absolute
-          bottom-0
-          right-0
-
-          w-[420px]
-          h-[420px]
-
-          rounded-full
-
-          bg-fuchsia-600/10
-
-          blur-[140px]
-        "
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto">
+    <div className="min-h-screen bg-[#020617] text-white px-4 py-8">
+      <div className="max-w-7xl mx-auto">
         {/* HERO */}
 
         <motion.div
-          initial={{
-            opacity: 0,
-            y: 30,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            duration: 0.5,
-          }}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
           className="
-            relative
-
-            overflow-hidden
-
-            rounded-[40px]
-
+            rounded-[32px]
             border border-white/10
-
-            bg-gradient-to-br
-            from-slate-900/95
-            via-[#07112b]
-            to-slate-950
-
-            p-8
-            md:p-10
-            xl:p-12
-
+            bg-slate-900/70
             backdrop-blur-2xl
+            p-6 md:p-8
           "
         >
-          {/* GLOW */}
-
-          <div
-            className="
-              absolute
-              top-[-100px]
-              right-[-50px]
-
-              w-[320px]
-              h-[320px]
-
-              rounded-full
-
-              bg-gradient-to-br
-              from-violet-500/20
-              to-fuchsia-500/20
-
-              blur-[120px]
-            "
-          />
-
-          <div
-            className="
-              relative z-10
-
-              flex
-              flex-col
-              xl:flex-row
-
-              xl:items-center
-              xl:justify-between
-
-              gap-10
-            "
-          >
+          <div className="flex flex-col xl:flex-row gap-8 xl:items-center xl:justify-between">
             {/* LEFT */}
 
             <div>
@@ -259,135 +125,94 @@ const InterviewResult = () => {
                   inline-flex
                   items-center
                   gap-2
-
-                  px-5 py-3
-
+                  px-4 py-2
                   rounded-full
-
-                  border border-violet-500/20
-
                   bg-violet-500/10
-
+                  border border-violet-500/20
                   text-violet-300
+                  text-sm
                 "
               >
                 <LuBadgeCheck />
-
                 AI Evaluation Complete
               </div>
 
-              <h1
-                className="
-                  text-5xl
-                  md:text-6xl
-
-                  font-black
-
-                  leading-[0.95]
-
-                  mt-8
-                "
-              >
-                Interview
-                <br />
-
-                Results
+              <h1 className="text-4xl md:text-5xl font-black mt-6">
+                Interview Results
               </h1>
 
-              <p className="text-slate-400 text-lg mt-6 max-w-2xl leading-relaxed">
-                Your interview answers were analyzed using AI-powered
-                evaluation. Review your strengths, weaknesses, and
-                detailed feedback below.
+              <p className="text-slate-400 mt-4 max-w-2xl">
+                Your interview performance was evaluated using AI.
               </p>
 
-              {/* PERFORMANCE */}
-
-              <div className="mt-8 flex flex-wrap gap-4">
+              <div className="flex flex-wrap gap-4 mt-6">
                 <div
                   className="
-                    px-5 py-3
-
-                    rounded-2xl
-
+                    px-4 py-2
+                    rounded-xl
                     bg-emerald-500/10
-
                     border border-emerald-500/20
-
                     text-emerald-300
-
+                    text-sm
                     font-semibold
                   "
                 >
-                  Performance: {performance}
+                  {performance}
                 </div>
 
                 <div
                   className="
-                    px-5 py-3
-
-                    rounded-2xl
-
+                    px-4 py-2
+                    rounded-xl
                     bg-violet-500/10
-
                     border border-violet-500/20
-
                     text-violet-300
-
+                    text-sm
                     font-semibold
                   "
                 >
-                  Average Score: {results.averageScore}/10
+                  Average: {results.averageScore}/10
                 </div>
               </div>
             </div>
 
-            {/* SCORE ORB */}
+            {/* SCORE */}
 
             <div
               className="
-                relative
-
-                w-[260px]
-                h-[260px]
-
-                mx-auto
-                xl:mx-0
-
+                w-[200px]
+                h-[200px]
                 rounded-full
-
                 bg-gradient-to-br
                 from-violet-600
-                via-fuchsia-500
-                to-pink-500
-
-                flex flex-col items-center justify-center
-
-                shadow-[0_0_80px_rgba(168,85,247,0.35)]
+                to-fuchsia-600
+                flex
+                items-center
+                justify-center
+                mx-auto xl:mx-0
               "
             >
               <div
                 className="
-                  absolute
-                  inset-[14px]
-
+                  w-[170px]
+                  h-[170px]
                   rounded-full
-
                   bg-[#020617]
-
-                  border border-white/10
+                  flex
+                  flex-col
+                  items-center
+                  justify-center
                 "
-              />
-
-              <div className="relative z-10 text-center">
-                <p className="text-slate-400">
+              >
+                <p className="text-slate-400 text-sm">
                   Final Score
                 </p>
 
-                <h2 className="text-7xl font-black mt-2">
+                <h2 className="text-5xl font-black mt-2">
                   {results.averageScore}
                 </h2>
 
-                <p className="text-slate-500 mt-2">
+                <p className="text-slate-500 text-sm">
                   out of 10
                 </p>
               </div>
@@ -397,28 +222,7 @@ const InterviewResult = () => {
 
         {/* STATS */}
 
-        <motion.div
-          initial={{
-            opacity: 0,
-            y: 20,
-          }}
-          animate={{
-            opacity: 1,
-            y: 0,
-          }}
-          transition={{
-            delay: 0.1,
-          }}
-          className="
-            grid
-            grid-cols-1
-            md:grid-cols-3
-
-            gap-6
-
-            mt-10
-          "
-        >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
           <StatCard
             title="Questions"
             value={results.totalQuestions}
@@ -436,226 +240,177 @@ const InterviewResult = () => {
             value={`${results.averageScore}/10`}
             icon={<LuSparkles />}
           />
-        </motion.div>
+        </div>
 
         {/* ANSWERS */}
 
-        <div className="space-y-7 mt-12">
+        <div className="space-y-5 mt-10">
           {results.answers.map((item, index) => (
             <motion.div
               key={item._id}
-              initial={{
-                opacity: 0,
-                y: 20,
-              }}
-              animate={{
-                opacity: 1,
-                y: 0,
-              }}
-              transition={{
-                delay: index * 0.08,
-              }}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: index * 0.05 }}
               className="
-                relative
-
-                overflow-hidden
-
-                rounded-[34px]
-
+                rounded-[28px]
                 border border-white/10
-
                 bg-slate-900/70
-
-                backdrop-blur-2xl
-
-                p-6
-                md:p-8
+                backdrop-blur-xl
+                p-5
               "
             >
-              {/* GLOW */}
+              {/* TOP */}
 
-              <div
-                className="
-                  absolute
-                  top-0
-                  right-0
-
-                  w-40 h-40
-
-                  rounded-full
-
-                  bg-violet-500/10
-
-                  blur-3xl
-                "
-              />
-
-              <div className="relative z-10">
-                {/* TOP */}
-
-                <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6">
-                  {/* QUESTION */}
-
-                  <div className="flex items-start gap-4">
-                    <div
-                      className="
-                        w-14 h-14
-
-                        rounded-2xl
-
-                        bg-violet-500/10
-
-                        border border-violet-500/20
-
-                        flex items-center justify-center
-
-                        shrink-0
-                      "
-                    >
-                      <LuBrain className="text-2xl text-violet-400" />
-                    </div>
-
-                    <div>
-                      <p className="text-sm text-violet-400 mb-2">
-                        Question {index + 1}
-                      </p>
-
-                      <h2 className="text-2xl font-bold leading-relaxed">
-                        {item.question.question}
-                      </h2>
-                    </div>
+              <div className="flex flex-col lg:flex-row lg:justify-between gap-5">
+                <div className="flex items-start gap-4">
+                  <div
+                    className="
+                      w-12 h-12
+                      rounded-2xl
+                      bg-violet-500/10
+                      border border-violet-500/20
+                      flex items-center justify-center
+                      shrink-0
+                    "
+                  >
+                    <LuBrain className="text-violet-400 text-xl" />
                   </div>
 
-                  {/* SCORE */}
-
-                  <div
-                    className={`
-                      px-6 py-4
-
-                      rounded-2xl
-
-                      border
-
-                      min-w-[130px]
-
-                      text-center
-
-                      ${item.score >= 7
-                        ? `
-                            border-emerald-500/20
-                            bg-emerald-500/10
-                            text-emerald-300
-                          `
-                        : `
-                            border-amber-500/20
-                            bg-amber-500/10
-                            text-amber-300
-                          `
-                      }
-                    `}
-                  >
-                    <p className="text-sm opacity-80">
-                      Score
+                  <div>
+                    <p className="text-violet-400 text-sm mb-2">
+                      Question {index + 1}
                     </p>
 
-                    <h2 className="text-4xl font-black mt-2">
-                      {item.score}
-                      <span className="text-xl opacity-70">
-                        /10
-                      </span>
+                    <h2 className="text-lg md:text-xl font-bold leading-relaxed">
+                      {item.question.question}
                     </h2>
                   </div>
                 </div>
 
-                {/* ANSWER */}
+                {/* SCORE */}
 
-                <div className="mt-8">
-                  <p className="text-sm text-slate-400 mb-3">
-                    Your Answer
+                <div
+                  className={`
+                    px-5 py-4
+                    rounded-2xl
+                    text-center
+                    min-w-[110px]
+                    h-fit
+                    ${
+                      item.score >= 7
+                        ? "bg-emerald-500/10 border border-emerald-500/20 text-emerald-300"
+                        : "bg-amber-500/10 border border-amber-500/20 text-amber-300"
+                    }
+                  `}
+                >
+                  <p className="text-sm opacity-80">
+                    Score
                   </p>
 
-                  <div
-                    className="
-                      rounded-3xl
-
-                      border border-slate-800
-
-                      bg-slate-950/60
-
-                      p-6
-
-                      leading-relaxed
-
-                      text-slate-200
-                    "
-                  >
-                    {item.answer}
-                  </div>
+                  <h2 className="text-3xl font-black mt-1">
+                    {item.score}
+                    <span className="text-lg opacity-70">
+                      /10
+                    </span>
+                  </h2>
                 </div>
+              </div>
 
-                {/* FEEDBACK */}
+              {/* ANSWER */}
+
+              <div className="mt-6">
+                <p className="text-sm text-slate-400 mb-2">
+                  Your Answer
+                </p>
 
                 <div
                   className="
-                    mt-6
-
-                    rounded-3xl
-
-                    border border-violet-500/20
-
-                    bg-violet-500/10
-
-                    p-6
+                    rounded-2xl
+                    border border-slate-800
+                    bg-slate-950/60
+                    p-4
+                    text-slate-200
+                    leading-relaxed
+                    max-h-[220px]
+                    overflow-y-auto
                   "
                 >
-                  <div className="flex items-center gap-3 mb-4">
-                    <div
-                      className="
-                        w-10 h-10
+                  {item.answer}
+                </div>
+              </div>
 
-                        rounded-xl
+              {/* FEEDBACK */}
 
-                        bg-violet-500/20
-
-                        flex items-center justify-center
-                      "
-                    >
-                      <LuCircleCheckBig className="text-violet-300" />
-                    </div>
-
-                    <h3 className="font-bold text-lg">
-                      AI Feedback
-                    </h3>
+              <div
+                className="
+                  mt-5
+                  rounded-2xl
+                  border border-violet-500/20
+                  bg-violet-500/10
+                  p-5
+                "
+              >
+                <div className="flex items-center gap-3 mb-3">
+                  <div
+                    className="
+                      w-9 h-9
+                      rounded-xl
+                      bg-violet-500/20
+                      flex items-center justify-center
+                    "
+                  >
+                    <LuCircleCheckBig className="text-violet-300" />
                   </div>
 
-                  <p className="text-slate-200 leading-relaxed">
-                    {item.feedback}
-                  </p>
+                  <h3 className="font-bold">
+                    AI Feedback
+                  </h3>
                 </div>
+
+                <p className="text-slate-200 leading-relaxed">
+                  {item.feedback}
+                </p>
+              </div>
+
+              {/* SKILLS */}
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5">
+                <SkillCard
+                  title="Communication"
+                  value={item.communication}
+                />
+
+                <SkillCard
+                  title="Technical"
+                  value={item.technicalKnowledge}
+                />
+
+                <SkillCard
+                  title="Problem Solving"
+                  value={item.problemSolving}
+                />
+
+                <SkillCard
+                  title="Confidence"
+                  value={item.confidence}
+                />
               </div>
             </motion.div>
           ))}
         </div>
 
-        {/* FOOTER ACTIONS */}
+        {/* BUTTONS */}
 
-        <div className="mt-12 flex flex-col sm:flex-row gap-5 justify-center">
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mt-10">
           <button
             onClick={() => navigate("/dashboard")}
             className="
-              px-8 py-4
-
+              px-6 py-3
               rounded-2xl
-
-              bg-white/5
-
               border border-white/10
-
+              bg-white/5
               hover:border-violet-500/30
-
-              transition-all duration-300
-
-              font-semibold
+              transition
             "
           >
             Back to Dashboard
@@ -664,23 +419,13 @@ const InterviewResult = () => {
           <button
             onClick={() => navigate("/interview")}
             className="
-              px-8 py-4
-
+              px-6 py-3
               rounded-2xl
-
               bg-gradient-to-r
               from-violet-600
               to-fuchsia-600
-
-              hover:from-violet-500
-              hover:to-fuchsia-500
-
-              transition-all duration-300
-
-              font-semibold
-
-              shadow-xl
-              shadow-violet-500/20
+              hover:opacity-90
+              transition
             "
           >
             Start New Interview
@@ -691,11 +436,11 @@ const InterviewResult = () => {
   );
 };
 
+// ---------------- STAT CARD ----------------
+
 interface StatCardProps {
   title: string;
-
   value: string | number;
-
   icon: React.ReactNode;
 }
 
@@ -707,72 +452,67 @@ const StatCard = ({
   return (
     <div
       className="
-        relative
-
-        overflow-hidden
-
-        rounded-[32px]
-
+        rounded-[28px]
         border border-white/10
-
         bg-slate-900/70
-
-        backdrop-blur-2xl
-
-        p-7
-
-        transition-all duration-300
-
-        hover:border-violet-500/30
-        hover:-translate-y-1
+        backdrop-blur-xl
+        p-6
       "
     >
       <div
         className="
-          absolute
-          top-0
-          right-0
-
-          w-32 h-32
-
-          rounded-full
-
+          w-12 h-12
+          rounded-2xl
           bg-violet-500/10
-
-          blur-3xl
+          border border-violet-500/20
+          flex items-center justify-center
+          text-violet-400
+          text-xl
+          mb-5
         "
-      />
-
-      <div className="relative z-10">
-        <div
-          className="
-            w-14 h-14
-
-            rounded-2xl
-
-            bg-violet-500/10
-
-            border border-violet-500/20
-
-            flex items-center justify-center
-
-            text-violet-400
-            text-2xl
-
-            mb-6
-          "
-        >
-          {icon}
-        </div>
-
-        <p className="text-slate-400">
-          {title}
-        </p>
-
-        <h2 className="text-5xl font-black mt-4">
-          {value}
-        </h2>
+      >
+        {icon}
       </div>
+
+      <p className="text-slate-400">
+        {title}
+      </p>
+
+      <h2 className="text-4xl font-black mt-3">
+        {value}
+      </h2>
+    </div>
+  );
+};
+
+// ---------------- SKILL CARD ----------------
+
+interface SkillCardProps {
+  title: string;
+  value: number;
+}
+
+const SkillCard = ({
+  title,
+  value,
+}: SkillCardProps) => {
+  return (
+    <div
+      className="
+        rounded-2xl
+        border border-white/10
+        bg-slate-950/60
+        p-4
+        text-center
+      "
+    >
+      <p className="text-slate-400 text-sm">
+        {title}
+      </p>
+
+      <h3 className="text-2xl font-black mt-2">
+        {value}/10
+      </h3>
     </div>
   );
 };
