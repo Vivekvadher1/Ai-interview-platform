@@ -1,8 +1,19 @@
 import AppRoutes from "./routes/AppRoutes";
 
+import { Toaster } from "sonner";
+
 function App() {
   return (
-    <AppRoutes/>
+    <>
+      <AppRoutes />
+      <Toaster
+        position="top-right"
+        richColors
+        closeButton
+        theme="dark"
+      />
+    </>
+
   )
 }
 

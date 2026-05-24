@@ -4,11 +4,14 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { LuBrain, LuClock3, LuSparkles, LuCalendarDays } from "react-icons/lu";
 
-import { getInterviewById } from "../../services/interviewService";
+import { getInterviewById, getInterviewQuestions } from "../../services/interviewService";
 
 import { generateQuestions } from "../../services/aiService";
 
+import type { Question } from "../../types/question";
+
 import Button from "../../components/ui/Button";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 interface Interview {
   _id: string;
@@ -24,15 +27,6 @@ interface Interview {
   createdAt: string;
 }
 
-interface Question {
-  _id: string;
-
-  question: string;
-
-  type: string;
-
-  createdAt: string;
-}
 
 const InterviewDetails = () => {
   const { id } = useParams();
@@ -50,9 +44,18 @@ const InterviewDetails = () => {
       try {
         if (!id) return;
 
-        const data = await getInterviewById(id);
+        // ----------- Interview --------------
+        const interviewData = await getInterviewById(id);
 
-        setInterview(data);
+        setInterview(interviewData);
+
+        // ----------------- Existing Question -----------
+
+        const existingQuestions =
+          await getInterviewQuestions(id);
+
+        setQuestions(existingQuestions);
+
       } catch (error) {
         console.log(error);
       }
@@ -70,8 +73,18 @@ const InterviewDetails = () => {
       const data = await generateQuestions(id);
 
       setQuestions(data);
+
+      showSuccessToast(
+        "AI questions generated successfully ✨"
+      )
+
     } catch (error) {
       console.log(error);
+
+      showErrorToast(
+        "Failed to generate questions"
+      )
+
     } finally {
       setLoading(false);
     }

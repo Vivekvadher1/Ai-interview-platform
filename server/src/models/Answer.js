@@ -6,11 +6,13 @@ const answerSchema =
       interview: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Interview",
+        index: true,
       },
 
       question: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "Question",
+        index: true,
       },
 
       answer: {
@@ -27,11 +29,48 @@ const answerSchema =
         type: Number,
         default: 0,
       },
+
+      strengths: {
+        type: [String],
+        default: [],
+      },
+
+      weaknesses: {
+        type: [String],
+        default: [],
+      },
+
+      communication: {
+        type: Number,
+        default: 0,
+      },
+
+      technicalKnowledge: {
+        type: Number,
+        default: 0,
+      },
+
+      problemSolving: {
+        type: Number,
+        default: 0,
+      },
+
+      confidence: {
+        type: Number,
+        default: 0,
+      },
+
+      recommendation: {
+        type: String,
+        default: "",
+      },
+
     },
     {
       timestamps: true,
     }
   );
+
 
 module.exports =
   mongoose.model(

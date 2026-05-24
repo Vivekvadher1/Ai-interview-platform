@@ -3,6 +3,7 @@ import { useNavigate, useParams } from "react-router-dom";
 
 import { getInterviewQuestions } from "../../services/interviewService";
 import { submitAnswers } from "../../services/answerService";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 type Question = {
   _id: string;
@@ -54,9 +55,17 @@ const InterviewSession = () => {
 
       console.log(data);
 
+      showSuccessToast(
+        "Interview submitted successfully 🎉"
+      );
+
       navigate(`/interview/result/${id}`);
     } catch (error) {
       console.log(error);
+
+      showErrorToast(
+        "Failed to submit interview"
+      );
     } finally {
       setSubmitting(false);
     }

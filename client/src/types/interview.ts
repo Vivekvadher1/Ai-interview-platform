@@ -12,10 +12,10 @@ export interface Interview {
   createdAt: string;
 }
 
-export interface Question {
-  _id: string;
+// export interface Question {
+//   _id: string;
 
-  question: string;
+//   question: string;
 
-  type: string;
-}
+//   type: string;
+// }

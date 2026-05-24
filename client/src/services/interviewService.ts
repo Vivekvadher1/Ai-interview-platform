@@ -1,4 +1,5 @@
-import type { Interview, Question } from "../types/interview";
+import type { Interview } from "../types/interview";
+import type { Question } from "../types/question";
 import api from "./api";
 
 interface CreateInterviewPayload {
@@ -54,3 +55,4 @@ export const getInterviewQuestions =
 
     return response.data;
   };
+

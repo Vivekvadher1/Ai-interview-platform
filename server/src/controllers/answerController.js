@@ -41,49 +41,64 @@ const submitAnswers = asyncHandler(async (req, res) => {
 
   // ---------- Remove Old Answer ----------
 
-await Answer.deleteMany({
-  interview: interviewId,
-});
+  await Answer.deleteMany({
+    interview: interviewId,
+  });
 
   // ---------------- SAVE ANSWERS ----------------
 
-  const savedAnswers = [];
+  const savedAnswers = await Promise.all(
+    answers.map(async (item) => {
+      const question = await Question.findById(item.questionId);
 
-  for (const item of answers) {
-    // ---------- FIND QUESTION ----------
+      if (!question) {
+        throw new Error("Question not found");
+      }
 
-    const question = await Question.findById(item.questionId);
+      // ----------------- AI Evaluation ----------------
 
-    if (!question) {
-      throw new Error(
-        "Question not found"
-      )
-    }
+      let evaluation;
 
-    // ---------- AI EVALUATION ----------
+      try {
+        evaluation = await evaluateAnswer({
+          question: question.question,
+          answer: item.answer,
+        });
+      } catch (error) {
+        evaluation = {
+          score: 0,
+          feedback: "AI evaluation failed",
+        };
+      }
 
-    const evaluation = await evaluateAnswer({
-      question: question.question,
+      // ---------------- SAVE ANSWER ----------------
+      return await Answer.create({
+        interview: interviewId,
 
-      answer: item.answer,
-    });
+        question: item.questionId,
 
-    // ---------- SAVE ANSWER ----------
+        answer: item.answer,
 
-    const savedAnswer = await Answer.create({
-      interview: interviewId,
+        score: evaluation.score,
 
-      question: item.questionId,
+        feedback: evaluation.feedback,
 
-      answer: item.answer,
+        strengths: evaluation.strengths || [],
 
-      score: evaluation.score,
+        weaknesses: evaluation.weaknesses || [],
 
-      feedback: evaluation.feedback,
-    });
+        communication: evaluation.communication || 0,
 
-    savedAnswers.push(savedAnswer);
-  }
+        technicalKnowledge: evaluation.technicalKnowledge || 0,
+
+        problemSolving: evaluation.problemSolving || 0,
+
+        confidence: evaluation.confidence || 0,
+
+        recommendation: evaluation.recommendation || "",
+      });
+    }),
+  );
 
   // ---------------- RESPONSE ----------------
 
@@ -99,6 +114,20 @@ await Answer.deleteMany({
 const getInterviewResults = asyncHandler(async (req, res) => {
   const { id } = req.params;
 
+  // ---------------- FIND INTERVIEW ----------------
+  const interview = await Interview.findById(id);
+
+  if (!interview) {
+    res.status(404);
+    throw new Error("Interview not found");
+  }
+
+  // ---------------- AUTHORIZATION ----------------
+  if (interview.user.toString() !== req.user._id.toString()) {
+    res.status(401);
+    throw new Error("Not authorized");
+  }
+
   // -------------- Find Answer ----------------
 
   const answers = await Answer.find({
@@ -106,9 +135,7 @@ const getInterviewResults = asyncHandler(async (req, res) => {
   }).populate("question", "question type");
 
   // ---------- Remove Broken Answers ----------
-  const validAnswers = answers.filter(
-    (item) => item.question
-  )
+  const validAnswers = answers.filter((item) => item.question);
 
   if (!validAnswers.length) {
     res.status(404);
@@ -118,11 +145,43 @@ const getInterviewResults = asyncHandler(async (req, res) => {
 
   // -------------- Calculate total score ------------
 
-  const totalScore = validAnswers.reduce((acc, item) =>
-    acc + item.score, 0
-  );
+  const totalScore = validAnswers.reduce((acc, item) => acc + item.score, 0);
 
   const averageScore = totalScore / validAnswers.length;
+
+  const overallCommunication =
+    validAnswers.reduce((acc, item) => acc + item.communication, 0) /
+    validAnswers.length;
+
+  const overallTechnicalKnowledge =
+    validAnswers.reduce((acc, item) => acc + item.technicalKnowledge, 0) /
+    validAnswers.length;
+
+  const overallProblemSolving =
+    validAnswers.reduce((acc, item) => acc + item.problemSolving, 0) /
+    validAnswers.length;
+
+  const overallConfidence =
+    validAnswers.reduce((acc, item) => acc + item.confidence, 0) /
+    validAnswers.length;
+
+  const strengths = [
+    ...new Set(validAnswers.flatMap((item) => item.strengths || [])),
+  ];
+
+  const weaknesses = [
+    ...new Set(validAnswers.flatMap((item) => item.weaknesses || [])),
+  ];
+
+  const recommendations = validAnswers.map((item) => item.recommendation);
+
+  let performanceLevel = "Needs Improvement";
+
+  if (averageScore >= 8) {
+    performanceLevel = "Excellent";
+  } else if (averageScore >= 6) {
+    performanceLevel = "Good";
+  }
 
   res.json({
     totalQuestions: validAnswers.length,
@@ -130,6 +189,24 @@ const getInterviewResults = asyncHandler(async (req, res) => {
     totalScore,
 
     averageScore: Number(averageScore.toFixed(1)),
+
+    performanceLevel,
+
+    strengths,
+
+    weaknesses,
+
+    recommendations,
+
+    skillBreakdown: {
+      communication: Number(overallCommunication.toFixed(1)),
+
+      technicalKnowledge: Number(overallTechnicalKnowledge.toFixed(1)),
+
+      problemSolving: Number(overallProblemSolving.toFixed(1)),
+
+      confidence: Number(overallConfidence.toFixed(1)),
+    },
 
     answers: validAnswers,
   });

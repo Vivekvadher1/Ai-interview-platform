@@ -12,6 +12,8 @@ interface InterviewCardProps {
   createdAt: string;
 
   id: string;
+
+  
 }
 
 const InterviewCard = ({

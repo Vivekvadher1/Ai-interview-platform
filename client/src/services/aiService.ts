@@ -1,4 +1,4 @@
-import type { Question } from "../types/interview";
+import type { Question } from "../types/question";
 import api from "./api"
 
 // ---------------- Generate AI Questions--------------
@@ -7,7 +7,7 @@ export const generateQuestions = async (
     interviewId: string
 ): Promise<Question[]> => {
 
-    const response = await api.post(
+    const response = await api.post<Question[]>(
         "/ai/generate",
         {
             interviewId

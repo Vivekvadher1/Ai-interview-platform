@@ -4,29 +4,47 @@ const client = require("./aiClient");
 
 const evaluateAnswer = async ({ question, answer }) => {
   const prompt = `
-    You are a senior technical interviwer.
-    
-    Evaluate the candidate answer.
+You are a senior FAANG technical interviewer.
 
-    Question: ${question}
+Evaluate the candidate answer professionally.
 
-    Candidate Answer: ${answer}
+Question:
+${question}
 
-    IMPORTANT:
-        Return ONLY valid JSON.
+Candidate Answer:
+${answer}
 
-        Format:
-        {
-        "score": 8,
-        "feedback": "Good understanding of React hooks but could explain useEffect more clearly."
-        }
+IMPORTANT:
+Return ONLY valid JSON.
 
-        Rules:
-        - Score must be between 1 to 10
-        - Feedback should be short and professional
-        - No markdown
-        - No explanation outside JSON
-    `;
+Format:
+{
+  "score": 8,
+  "feedback": "Strong understanding of React hooks and state management.",
+  "strengths": [
+    "Good React fundamentals",
+    "Clear explanation"
+  ],
+  "weaknesses": [
+    "Could improve optimization knowledge"
+  ],
+  "communication": 8,
+  "technicalKnowledge": 9,
+  "problemSolving": 7,
+  "confidence": 8,
+  "recommendation": "Practice advanced React performance optimization concepts."
+}
+
+Rules:
+- Score between 1-10
+- communication between 1-10
+- technicalKnowledge between 1-10
+- problemSolving between 1-10
+- confidence between 1-10
+- Return ONLY JSON
+- No markdown
+- No explanation outside JSON
+`;
 
   const response = await client.chat.completions.create({
     model: "llama-3.3-70b-versatile",
@@ -52,7 +70,25 @@ const evaluateAnswer = async ({ question, answer }) => {
     .replace(/```/g, "")
     .trim();
 
-  return JSON.parse(cleanedContent);
+  try {
+    return JSON.parse(cleanedContent);
+
+  } catch (error) {
+    console.log(error);
+
+    return {
+      score: 0,
+      feedback: "AI evaluation failed",
+      strengths: [],
+      weaknesses: [],
+      communication: 0,
+      technicalKnowledge: 0,
+      problemSolving: 0,
+      confidence: 0,
+      recommendation: "No recommendation available",
+    }
+
+  }
 };
 
 module.exports = {

@@ -1,11 +1,25 @@
-export interface ResultAnswer {
+export interface AnswerResult {
   _id: string;
 
   answer: string;
 
+  feedback: string;
+
   score: number;
 
-  feedback: string;
+  strengths: string[];
+
+  weaknesses: string[];
+
+  communication: number;
+
+  technicalKnowledge: number;
+
+  problemSolving: number;
+
+  confidence: number;
+
+  recommendation: string;
 
   question: {
     question: string;
@@ -21,5 +35,23 @@ export interface ResultData {
 
   averageScore: number;
 
-  answers: ResultAnswer[];
+  performanceLevel: string;
+
+  strengths: string[];
+
+  weaknesses: string[];
+
+  recommendations: string[];
+
+  skillBreakdown: {
+    communication: number;
+
+    technicalKnowledge: number;
+
+    problemSolving: number;
+
+    confidence: number;
+  };
+
+  answers: AnswerResult[];
 }

@@ -12,6 +12,7 @@ import {
 import { createInterview } from "../../services/interviewService";
 
 import Button from "../../components/ui/Button";
+import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 const CreateInterview = () => {
   const [role, setRole] = useState("");
@@ -38,15 +39,25 @@ const CreateInterview = () => {
         .filter(Boolean);
 
       await createInterview({
-        role, 
+        role,
         experience,
         difficulty,
         technologies: techArray,
       });
 
+      showSuccessToast(
+        "Interview created successfully 🚀"
+      )
+
       navigate("/dashboard");
+
     } catch (error) {
       console.log(error);
+
+      showErrorToast(
+        "Failed to create interview"
+      );
+      
     } finally {
       setLoading(false);
     }
@@ -207,9 +218,8 @@ const CreateInterview = () => {
                       className={`
                           py-4 rounded-2xl font-medium transition-all
 
-                          ${
-                            difficulty === level
-                              ? `
+                          ${difficulty === level
+                          ? `
                                 bg-gradient-to-r
                                 from-violet-600
                                 to-fuchsia-600
@@ -218,14 +228,14 @@ const CreateInterview = () => {
 
                                 shadow-lg shadow-violet-500/20
                               `
-                              : `
+                          : `
                                 bg-white/5
                                 border border-white/10
                                 text-slate-400
 
                                 hover:bg-white/10
                               `
-                          }
+                        }
                         `}
                     >
                       {level}

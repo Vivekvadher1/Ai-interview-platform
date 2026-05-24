@@ -119,14 +119,16 @@ const generateQuestions = async ({
   try {
     return JSON.parse(cleanedContent);
   } catch (error) {
-    console.log("AI QUESTION PARSE ERROR:");
+    const match = cleaned.match(/\[[\s\S]*\]/);
 
-    console.log(cleanedContent);
+    if (!match) {
+      throw new Error("Invalid AI response format");
+    }
 
-    throw new Error("Invalid AI response format");
+    return JSON.parse(match[0]);
   }
 };
 
 module.exports = {
-  generateQuestions,  
+  generateQuestions,
 };
