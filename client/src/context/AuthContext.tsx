@@ -1,14 +1,12 @@
 /* eslint-disable react-refresh/only-export-components */
-
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
-  useState
+  useState,
+  useMemo,
 } from "react";
-
-// API function to fetch currently logged-in user
 import { getCurrentUser } from "../services/authService";
 
 // ---------------- User Type ----------------
@@ -18,16 +16,11 @@ interface User {
   email: string;
 }
 
-// ------------------ Context type ---------------
+// ------------------ Context Type ---------------
 interface AuthContextType {
   user: User | null;
-
   loading: boolean;
-
-  // Save token + user after login
   login: (token: string, userData: User) => void;
-
-  // Clear authentication
   logout: () => void;
 }
 
@@ -35,90 +28,75 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 // ------------------ Provider ----------------
-export const AuthProvider = ({
-  children
-}: {
-  children: React.ReactNode
-}) => {
-
+export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
-
   const [loading, setLoading] = useState(true);
 
-  // ---------------- Login ----------------
-  const login = (
-    token: string,
-    userData: User
-  ) => {
-
-    // Save JWT token
-    localStorage.setItem("token", token);
-
-    // Update global state
-    setUser(userData);
-  };
-
-  // ---------------- Logout ----------------
+  // ---------------- Logout (Memoized) ----------------
   const logout = useCallback(() => {
-    // remove token from browser storage
     localStorage.removeItem("token");
-
-    // Clean user state
     setUser(null);
-  }, [])
+  }, []);
+
+  // ---------------- Login (FIXED: Now Memoized) ----------------
+  const login = useCallback((token: string, userData: User) => {
+    localStorage.setItem("token", token);
+    setUser(userData);
+  }, []);
 
   // ---------------- Restore Session ----------------
-
   useEffect(() => {
+    let isMounted = true; // Prevents race conditions on slow network connections
+
     const loadUser = async () => {
+      const token = localStorage.getItem("token");
+
+      if (!token) {
+        if (isMounted) setLoading(false);
+        return;
+      }
+
       try {
-
-        const token = localStorage.getItem("token");
-
-        if (!token) {
-          setLoading(false);
-          return;
-        };
-
-
         const userData = await getCurrentUser();
-
-        setUser(userData);
-
+        if (isMounted) {
+          setUser(userData);
+        }
       } catch (error) {
-        console.log(error);
+        console.error("Session restoration failed:", error);
         logout();
       } finally {
-        setLoading(false)
+        if (isMounted) setLoading(false);
       }
     };
 
     loadUser();
+
+    return () => {
+      isMounted = false; // Cleanup token validation tracking on unmount
+    };
   }, [logout]);
 
+  // ---------------- Optimize Value Re-renders ----------------
+  const contextValue = useMemo(
+    () => ({
+      user,
+      loading,
+      login,
+      logout,
+    }),
+    [user, loading, login, logout],
+  );
+
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        logout,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={contextValue}>{children}</AuthContext.Provider>
   );
 };
 
 // ---------------- Custom Hook ----------------
 export const useAuth = () => {
   const context = useContext(AuthContext);
-
   if (!context) {
-    throw new Error(
-      "useAuth must be used inside AuthProvider"
-    );
+    throw new Error("useAuth must be used inside an AuthProvider");
   }
-
   return context;
 };

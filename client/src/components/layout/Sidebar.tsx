@@ -14,9 +14,10 @@ const Sidebar = () => {
         hidden md:flex
         flex-col
         w-[260px]
-        h-screen
+        /* Fix: Calculate height around the top navbar and lock sticky placement offset */
+        h-[calc(100vh-64px)]
         sticky
-        top-0
+        top-16
         left-0
         border-r 
         border-white/[0.06]
@@ -24,12 +25,10 @@ const Sidebar = () => {
         backdrop-blur-xl
         px-3 
         py-6
-        z-50
+        z-40
         select-none
       "
     >
-     
-
       {/* NAVIGATION LAYER */}
       <nav className="flex flex-col gap-1.5 flex-1">
         <SidebarItem

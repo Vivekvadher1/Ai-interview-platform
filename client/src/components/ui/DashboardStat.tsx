@@ -26,3 +26,4 @@ const DashboardStat = ({ title, value, icon }: DashboardStatProps) => {
 };
 
 export default DashboardStat;
+

@@ -12,7 +12,7 @@ type Question = {
 
 const styles = {
   layoutWrapper:
-    "min-h-screen bg-[#040815] text-slate-100 flex flex-col justify-between items-center px-4 py-8 sm:py-12 select-none relative overflow-x-hidden",
+    "min-h-screen bg-[#040815] text-slate-100 flex flex-col justify-between items-center px-3 py-4 sm:px-4 sm:py-12 select-none relative overflow-x-hidden",
   glowLeft:
     "absolute top-0 left-0 -translate-x-1/3 -translate-y-1/3 w-[550px] h-[550px] rounded-full bg-violet-600/5 blur-[140px] pointer-events-none -z-10",
   glowRight:
@@ -20,13 +20,13 @@ const styles = {
   container:
     "w-full max-w-4xl relative z-10 flex-1 flex flex-col justify-center",
   workspaceCard:
-    "bg-gradient-to-br from-[#090f24]/90 via-[#060b1a]/95 to-[#030611] border border-white/[0.06] rounded-[24px] p-6 sm:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.5)] backdrop-blur-2xl relative overflow-hidden mt-6",
+    "bg-gradient-to-br from-[#090f24]/90 via-[#060b1a]/95 to-[#030611] border border-white/[0.06] rounded-[24px] p-4 sm:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.5)] backdrop-blur-2xl relative overflow-hidden mt-3 sm:mt-6",
   textarea:
-    "w-full rounded-2xl bg-slate-950/60 border border-white/[0.08] p-5 text-slate-100 placeholder-slate-600 outline-none resize-none transition-all duration-300 font-medium leading-relaxed focus:border-violet-500/50 focus:ring-4 focus:ring-violet-500/10 min-h-[220px]",
+    "w-full rounded-2xl bg-slate-950/60 border border-white/[0.08] p-4 sm:p-5 text-slate-100 placeholder-slate-600 outline-none resize-none transition-all duration-300 font-medium leading-relaxed focus:border-violet-500/50 focus:ring-4 focus:ring-violet-500/10 min-h-[160px] sm:min-h-[220px]",
   btnSecondary:
-    "flex items-center gap-2 px-5 py-3.5 rounded-xl font-bold bg-white/[0.02] border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.05] disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98]",
+    "flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3.5 rounded-xl font-bold bg-white/[0.02] border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.05] disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98] text-xs sm:text-sm",
   btnPrimary:
-    "flex items-center gap-2 px-6 py-3.5 rounded-xl font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 shadow-xl shadow-purple-500/10 active:scale-[0.98]",
+    "flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 shadow-xl shadow-purple-500/10 active:scale-[0.98] text-xs sm:text-sm",
 };
 
 const InterviewSession = () => {
@@ -43,22 +43,6 @@ const InterviewSession = () => {
   const hasSubmittedRef = useRef(false);
   const currentAnswer = answers[currentQuestionIndex] || "";
 
-  // Fixed: Grab current state values inside refs to prevent keyboard shortcut callback closure traps
-  const stateRef = useRef({
-    currentAnswer,
-    currentQuestionIndex,
-    answers,
-    questions,
-  });
-  useEffect(() => {
-    stateRef.current = {
-      currentAnswer,
-      currentQuestionIndex,
-      answers,
-      questions,
-    };
-  }, [currentAnswer, currentQuestionIndex, answers, questions]);
-
   const finishInterview = async (finalAnswers: string[]) => {
     if (hasSubmittedRef.current) return;
     hasSubmittedRef.current = true;
@@ -67,12 +51,10 @@ const InterviewSession = () => {
       setSubmitting(true);
       if (!id) return;
 
-      const formattedAnswers = stateRef.current.questions.map(
-        (question, index) => ({
-          questionId: question._id,
-          answer: finalAnswers[index] || "",
-        }),
-      );
+      const formattedAnswers = questions.map((question, index) => ({
+        questionId: question._id,
+        answer: finalAnswers[index] || "",
+      }));
 
       await submitAnswers(id, formattedAnswers);
       showSuccessToast("Interview submitted successfully 🎉");
@@ -89,7 +71,7 @@ const InterviewSession = () => {
   const handleTimeUp = () => {
     if (hasSubmittedRef.current) return;
     showErrorToast("Time is up. Interview submitted automatically.");
-    finishInterview(stateRef.current.answers);
+    finishInterview(answers);
   };
 
   useEffect(() => {
@@ -121,19 +103,18 @@ const InterviewSession = () => {
   };
 
   const handleNextQuestion = () => {
-    const activeSnapshot = stateRef.current;
-    const activeAnswer =
-      activeSnapshot.answers[activeSnapshot.currentQuestionIndex] || "";
+    // Read directly from the updated component states instead of standardizing references
+    const activeAnswer = answers[currentQuestionIndex] || "";
 
-    if (!activeAnswer.trim()) return;
+    if (!activeAnswer.trim()) {
+      showErrorToast("Please provide an answer before moving forward.");
+      return;
+    }
 
-    if (
-      activeSnapshot.currentQuestionIndex <
-      activeSnapshot.questions.length - 1
-    ) {
+    if (currentQuestionIndex < questions.length - 1) {
       setCurrentQuestionIndex((prev) => prev + 1);
     } else {
-      finishInterview(activeSnapshot.answers);
+      finishInterview(answers);
     }
   };
 
@@ -154,7 +135,7 @@ const InterviewSession = () => {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  });
+  }); // Keep dependency dynamic so it evaluates current state context on click bindings
 
   if (loading) {
     return (
@@ -181,13 +162,12 @@ const InterviewSession = () => {
       <div className={styles.glowRight} />
 
       <div className={styles.container}>
-        {/* TOP LEVEL NAVIGATION CONSOLE */}
-        <div className="flex items-center justify-between gap-4 mb-6">
+        <div className="flex items-center justify-between gap-4 mb-3 sm:mb-6">
           <div>
-            <h1 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+            <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight">
               Active Evaluation Matrix
             </h1>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+            <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
               Maintain system visibility. Do not refresh window.
             </p>
           </div>
@@ -195,7 +175,7 @@ const InterviewSession = () => {
           <button
             disabled={submitting}
             onClick={() => setShowQuitModal(true)}
-            className="flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/20 rounded-xl transition-all duration-200 disabled:opacity-30"
+            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/20 rounded-xl transition-all duration-200 disabled:opacity-30"
           >
             <svg
               className="w-3.5 h-3.5"
@@ -214,16 +194,15 @@ const InterviewSession = () => {
           </button>
         </div>
 
-        {/* TIMER AND TELEMETRY GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
-          <div className="md:col-span-1 bg-white/[0.01] border border-white/[0.04] backdrop-blur-md rounded-2xl p-4 flex flex-col justify-center">
-            <div className="flex justify-between items-end text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4 items-stretch">
+          <div className="md:col-span-1 bg-white/[0.01] border border-white/[0.04] backdrop-blur-md rounded-2xl p-3 sm:p-4 flex flex-col justify-center">
+            <div className="flex justify-between items-end text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2.5">
               <span>Progress Index</span>
-              <span className="text-slate-300 font-mono text-sm">
+              <span className="text-slate-300 font-mono text-xs sm:text-sm">
                 {currentQuestionIndex + 1}/{questions.length}
               </span>
             </div>
-            <div className="w-full h-2 bg-slate-900 rounded-full overflow-hidden border border-white/[0.02]">
+            <div className="w-full h-1.5 sm:h-2 bg-slate-900 rounded-full overflow-hidden border border-white/[0.02]">
               <div
                 style={{ width: `${progress}%` }}
                 className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500"
@@ -232,25 +211,23 @@ const InterviewSession = () => {
           </div>
 
           <div className="md:col-span-2">
-            {/* The timer will instantly pause its loop the moment submitting === true */}
             <InterviewTimer durationInMinutes={15} onTimeUp={handleTimeUp} />
           </div>
         </div>
 
-        {/* ACTIVE WORKSPACE AREA */}
         <div className={styles.workspaceCard}>
           <div className="absolute top-0 left-0 w-32 h-32 bg-purple-500/5 blur-2xl pointer-events-none" />
 
-          <span className="inline-flex items-center text-xs font-bold uppercase tracking-[0.15em] text-violet-400 mb-3">
+          <span className="inline-flex items-center text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-violet-400 mb-1.5 sm:mb-3">
             Prompt Objective
           </span>
-          <h2 className="text-lg sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100">
+          <h2 className="text-base sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100 line-clamp-4 sm:line-clamp-none">
             {currentQuestion.question}
           </h2>
 
-          <div className="mt-8 border-t border-white/[0.04] pt-6">
+          <div className="mt-4 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
             <div className="flex justify-between items-center mb-2">
-              <label className="block text-xs font-bold uppercase tracking-wider text-slate-500">
+              <label className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
                 Your Response Terminal
               </label>
               <span className="text-[11px] text-slate-600 font-mono hidden sm:inline">
@@ -266,8 +243,8 @@ const InterviewSession = () => {
               className={`${styles.textarea} disabled:opacity-40 disabled:cursor-not-allowed`}
             />
 
-            <div className="flex justify-between items-center mt-3">
-              <p className="text-xs text-slate-600 font-medium">
+            <div className="flex justify-between items-center mt-2 sm:mt-3">
+              <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
                 Shortcuts:{" "}
                 <kbd className="bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded font-mono text-slate-400">
                   Ctrl
@@ -278,21 +255,20 @@ const InterviewSession = () => {
                 </kbd>{" "}
                 to proceed
               </p>
-              <span className="text-xs font-mono text-slate-500">
+              <span className="text-[11px] sm:text-xs font-mono text-slate-500">
                 {currentAnswer.length} chars
               </span>
             </div>
           </div>
 
-          {/* ACTION INTERACTORS */}
-          <div className="flex items-center justify-between mt-8 border-t border-white/[0.04] pt-6">
+          <div className="flex items-center justify-between mt-5 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
             <button
               onClick={handlePreviousQuestion}
               disabled={submitting}
               className={styles.btnSecondary}
             >
               <svg
-                className="w-4 h-4"
+                className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -314,14 +290,14 @@ const InterviewSession = () => {
             >
               {submitting ? (
                 <>
-                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   <span>Transmitting...</span>
                 </>
               ) : currentQuestionIndex === questions.length - 1 ? (
                 <>
                   <span>Commit Assignment</span>
                   <svg
-                    className="w-4 h-4"
+                    className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -338,7 +314,7 @@ const InterviewSession = () => {
                 <>
                   <span>Advance Stream</span>
                   <svg
-                    className="w-4 h-4"
+                    className="w-3.5 h-3.5 sm:w-4 sm:h-4"
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -357,13 +333,12 @@ const InterviewSession = () => {
         </div>
       </div>
 
-      {/* CONFIRMATION SAFETY MODAL */}
       {showQuitModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl">
           <div className="bg-[#090f24] border border-white/[0.08] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative overflow-hidden">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-xl mb-5">
+            <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400 text-xl mb-4 sm:mb-5">
               <svg
-                className="w-6 h-6"
+                className="w-5 h-5 sm:w-6 sm:h-6"
                 fill="none"
                 viewBox="0 0 24 24"
                 stroke="currentColor"
@@ -376,24 +351,24 @@ const InterviewSession = () => {
                 />
               </svg>
             </div>
-            <h3 className="text-xl font-bold text-white tracking-tight">
+            <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">
               Abort Active Session?
             </h3>
-            <p className="text-sm text-slate-400 mt-2.5 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
               Quitting will immediately terminate the testing runtime
               environment. Any answers typed during this continuous window will
               be permanently discarded.
             </p>
-            <div className="flex gap-3 mt-6">
+            <div className="flex gap-3 mt-5 sm:mt-6">
               <button
                 onClick={() => setShowQuitModal(false)}
-                className="flex-1 py-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 rounded-xl font-bold text-slate-300 text-sm transition"
+                className="flex-1 py-2.5 sm:py-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 rounded-xl font-bold text-slate-300 text-xs sm:text-sm transition"
               >
                 Resume
               </button>
               <button
                 onClick={() => navigate(-1)}
-                className="flex-1 py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-sm transition shadow-lg shadow-rose-600/10"
+                className="flex-1 py-2.5 sm:py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-xs sm:text-sm transition shadow-lg shadow-rose-600/10"
               >
                 Discard & Exit
               </button>

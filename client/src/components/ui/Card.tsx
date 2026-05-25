@@ -1,4 +1,4 @@
-import { theme } from "../../styles/theme";
+import { theme } from "../../styles/themeToken";
 
 interface CardProps {
   title: string;
@@ -121,3 +121,6 @@ const Card = ({
 };
 
 export default Card;
+
+
+

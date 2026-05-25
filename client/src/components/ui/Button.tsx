@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { theme } from "../../styles/theme";
+import { theme } from "../../styles/themeToken";
 
 interface ButtonProps {
   label: ReactNode;
@@ -56,3 +56,4 @@ const Button = ({
 };
 
 export default Button;
+
