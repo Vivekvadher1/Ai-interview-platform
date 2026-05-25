@@ -1,178 +1,62 @@
 import { useEffect, useState } from "react";
+import { LuClock, LuTriangleAlert } from "react-icons/lu";
 
 interface InterviewTimerProps {
   durationInMinutes: number;
-
   onTimeUp: () => void;
 }
 
-const InterviewTimer = ({
-  durationInMinutes,
-  onTimeUp,
-}: InterviewTimerProps) => {
-  // ---------------- TOTAL TIME ----------------
-
-  const totalSeconds =
-    durationInMinutes * 60;
-
-  // ---------------- STATE ----------------
-
-  const [timeLeft, setTimeLeft] =
-    useState(totalSeconds);
-
-  // ---------------- TIMER ----------------
+const InterviewTimer = ({ durationInMinutes, onTimeUp }: InterviewTimerProps) => {
+  const totalSeconds = durationInMinutes * 60;
+  const [timeLeft, setTimeLeft] = useState(totalSeconds);
 
   useEffect(() => {
     if (timeLeft <= 0) {
       onTimeUp();
-
       return;
     }
 
-    const interval =
-      setInterval(() => {
-        setTimeLeft((prev) => prev - 1);
-      }, 1000);
+    const interval = setInterval(() => {
+      setTimeLeft((prev) => prev - 1);
+    }, 1000);
 
-    return () =>
-      clearInterval(interval);
+    return () => clearInterval(interval);
   }, [timeLeft, onTimeUp]);
 
-  // ---------------- FORMAT ----------------
-
-  const minutes = Math.floor(
-    timeLeft / 60
-  );
-
-  const seconds =
-    timeLeft % 60;
-
-  const formattedTime = `${String(
-    minutes
-  ).padStart(2, "0")}:${String(
-    seconds
-  ).padStart(2, "0")}`;
-
-  // ---------------- PROGRESS ----------------
-
-  const percentage =
-    (timeLeft / totalSeconds) * 100;
-
-  // ---------------- WARNING ----------------
-
-  const isWarning =
-    timeLeft <= 60;
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+  const formattedTime = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  const percentage = (timeLeft / totalSeconds) * 100;
+  const isWarning = timeLeft <= 60;
 
   return (
-    <div
-      className="
-        relative
+    <div className="relative overflow-hidden rounded-2xl border border-white/[0.04] bg-white/[0.01] backdrop-blur-md p-4 flex flex-col justify-between h-full min-h-[76px]">
+      {/* Background Visual Alert Pulse */}
+      <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-2xl pointer-events-none transition-colors duration-500 ${isWarning ? "bg-rose-500/10 animate-pulse" : "bg-violet-500/5"}`} />
 
-        overflow-hidden
-
-        rounded-3xl
-
-        border border-white/10
-
-        bg-slate-900/70
-
-        backdrop-blur-2xl
-
-        p-5
-      "
-    >
-      {/* GLOW */}
-
-      <div
-        className={`
-          absolute
-          top-0
-          right-0
-
-          w-32
-          h-32
-
-          rounded-full
-
-          blur-3xl
-
-          ${
-            isWarning
-              ? "bg-red-500/20"
-              : "bg-violet-500/10"
-          }
-        `}
-      />
-
-      <div className="relative z-10">
-        {/* HEADER */}
-
-        <div className="flex items-center justify-between mb-4">
+      <div className="relative z-10 flex items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center text-base border transition-colors ${isWarning ? "bg-rose-500/10 border-rose-500/20 text-rose-400" : "bg-white/[0.03] border-white/10 text-slate-400"}`}>
+            {isWarning ? <LuTriangleAlert className="animate-spin" style={{ animationDuration: '3s' }} /> : <LuClock />}
+          </div>
           <div>
-            <p className="text-slate-400 text-sm">
-              Interview Timer
-            </p>
-
-            <h2 className="text-xl font-bold mt-1">
-              Remaining Time
-            </h2>
-          </div>
-
-          <div
-            className={`
-              px-4 py-2
-
-              rounded-2xl
-
-              text-lg font-black
-
-              ${
-                isWarning
-                  ? `
-                    bg-red-500/10
-                    text-red-400
-                    border border-red-500/20
-                  `
-                  : `
-                    bg-violet-500/10
-                    text-violet-300
-                    border border-violet-500/20
-                  `
-              }
-            `}
-          >
-            {formattedTime}
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider leading-none">Remaining Clock</p>
+            {isWarning && <span className="text-[10px] text-rose-400 font-medium animate-pulse mt-1 inline-block">Final Minute Warning</span>}
           </div>
         </div>
 
-        {/* PROGRESS */}
-
-        <div className="w-full h-3 rounded-full bg-slate-800 overflow-hidden">
-          <div
-            style={{
-              width: `${percentage}%`,
-            }}
-            className={`
-              h-full
-              transition-all
-              duration-1000
-
-              ${
-                isWarning
-                  ? "bg-red-500"
-                  : "bg-gradient-to-r from-violet-500 to-fuchsia-500"
-              }
-            `}
-          />
+        {/* Digital Timer Face */}
+        <div className={`px-3 py-1.5 rounded-xl text-lg font-mono font-black border transition-all ${isWarning ? "bg-rose-500/10 text-rose-400 border-rose-500/20 shadow-lg shadow-rose-500/5 animate-pulse" : "bg-slate-950/40 text-violet-300 border-white/[0.04]"}`}>
+          {formattedTime}
         </div>
+      </div>
 
-        {/* WARNING */}
-
-        {isWarning && (
-          <p className="text-red-400 text-sm mt-3 animate-pulse">
-            Less than 1 minute remaining
-          </p>
-        )}
+      {/* Synchronized Linear Timeline Bar */}
+      <div className="w-full h-1 rounded-full bg-slate-950 overflow-hidden mt-3 border border-white/[0.01]">
+        <div
+          style={{ width: `${percentage}%` }}
+          className={`h-full transition-all duration-1000 ease-linear ${isWarning ? "bg-rose-500" : "bg-gradient-to-r from-violet-500 to-fuchsia-500"}`}
+        />
       </div>
     </div>
   );

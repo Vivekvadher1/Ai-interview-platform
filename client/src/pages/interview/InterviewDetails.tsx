@@ -1,844 +1,249 @@
 import { useEffect, useState } from "react";
-
 import { useNavigate, useParams } from "react-router-dom";
-
-import { LuBrain, LuClock3, LuSparkles, LuCalendarDays } from "react-icons/lu";
-
+import { LuBrain, LuClock3, LuSparkles, LuCalendarDays, LuArrowRight } from "react-icons/lu";
 import { getInterviewById, getInterviewQuestions } from "../../services/interviewService";
-
 import { generateQuestions } from "../../services/aiService";
-
 import type { Question } from "../../types/question";
-
 import Button from "../../components/ui/Button";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 interface Interview {
   _id: string;
-
   role: string;
-
   difficulty: string;
-
   experience: number;
-
   technologies: string[];
-
   createdAt: string;
 }
 
+// Reusable Tailwind Styling Sheets for clean templates and quick changes
+const styles = {
+  container: "relative min-h-screen bg-[#040815] text-slate-100 pb-16 overflow-x-hidden select-none",
+  globalGlowLeft: "absolute top-0 left-[-10%] w-[500px] h-[500px] rounded-full bg-fuchsia-500/5 blur-[130px] opacity-60 pointer-events-none",
+  globalGlowRight: "absolute bottom-10 right-[-10%] w-[600px] h-[600px] rounded-full bg-violet-600/5 blur-[150px] opacity-60 pointer-events-none",
+  contentBounds: "relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 space-y-12",
+  
+  // Hero Section Panels
+  heroCard: "relative overflow-hidden rounded-[32px] sm:rounded-[40px] border border-white/[0.06] bg-gradient-to-br from-slate-900/80 via-[#0a122c]/90 to-[#050b1a] backdrop-blur-2xl p-6 sm:p-10 lg:p-12 shadow-[0_30px_70px_rgba(0,0,0,0.6)]",
+  heroMeshGlow: "absolute top-[-100px] right-[-50px] w-[350px] h-[350px] rounded-full bg-gradient-to-br from-violet-500/10 to-fuchsia-500/25 blur-[100px] pointer-events-none",
+  pillBadge: "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/20 bg-violet-500/10 text-violet-300 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-lg shadow-violet-500/5 animate-pulse",
+  
+  // Interactive Pill Tags
+  techTag: "group relative overflow-hidden px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-sm font-medium text-slate-300 hover:text-white hover:border-violet-500/40 hover:-translate-y-0.5 transition-all duration-300",
+  techTagGlow: "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10",
+  
+  // Section Blocks
+  sectionTitle: "text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white",
+  sectionDesc: "text-sm sm:text-base text-slate-400 mt-2 font-medium max-w-xl",
+  
+  // Interactive Lists & Question Items
+  questionCard: "group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.05] bg-[#090f24]/80 backdrop-blur-xl p-5 sm:p-7 flex flex-col sm:flex-row items-start gap-4 sm:gap-6 transition-all duration-500 hover:border-violet-500/30 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(139,92,246,0.12)]",
+  questionIndexBox: "w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-pink-500 flex items-center justify-center text-base sm:text-lg font-black text-white shadow-lg shadow-violet-500/20"
+};
 
 const InterviewDetails = () => {
   const { id } = useParams();
-
   const navigate = useNavigate();
 
   const [interview, setInterview] = useState<Interview | null>(null);
-
   const [questions, setQuestions] = useState<Question[]>([]);
-
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     const fetchInterview = async () => {
       try {
         if (!id) return;
-
-        // ----------- Interview --------------
         const interviewData = await getInterviewById(id);
-
         setInterview(interviewData);
 
-        // ----------------- Existing Question -----------
-
-        const existingQuestions =
-          await getInterviewQuestions(id);
-
+        const existingQuestions = await getInterviewQuestions(id);
         setQuestions(existingQuestions);
-
       } catch (error) {
-        console.log(error);
+        console.error("Error retrieving assessment parameters:", error);
       }
     };
-
     fetchInterview();
   }, [id]);
 
   const handleGenerateQuestions = async () => {
     try {
       if (!id) return;
-
       setLoading(true);
-
       const data = await generateQuestions(id);
-
       setQuestions(data);
-
-      showSuccessToast(
-        "AI questions generated successfully ✨"
-      )
-
+      showSuccessToast("AI questions generated successfully ✨");
     } catch (error) {
-      console.log(error);
-
-      showErrorToast(
-        "Failed to generate questions"
-      )
-
+      console.error(error);
+      showErrorToast("Failed to generate questions");
     } finally {
       setLoading(false);
     }
   };
 
+  // Full Screen Skeleton Loader
   if (!interview) {
     return (
-      <div className="flex items-center justify-center min-h-[70vh]">
-        <div className="flex flex-col items-center gap-5">
-          <div
-            className="
-              w-16 h-16
-
-              rounded-3xl
-
-              border border-violet-500/20
-
-              bg-violet-500/10
-
-              flex items-center justify-center
-
-              animate-pulse
-            "
-          >
-            <LuSparkles className="text-3xl text-violet-400" />
+      <div className="flex items-center justify-center min-h-[80vh] bg-[#040815]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl border border-violet-500/30 bg-violet-500/10 flex items-center justify-center animate-spin">
+            <LuSparkles className="text-2xl text-violet-400" />
           </div>
-
-          <p className="text-slate-400 text-lg">Loading Interview...</p>
+          <p className="text-slate-400 font-medium tracking-wide animate-pulse">Loading Simulation Environment...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="relative overflow-hidden pb-10">
-      {/* BACKGROUND */}
+    <div className={styles.container}>
+      <div className={styles.globalGlowLeft} />
+      <div className={styles.globalGlowRight} />
 
-      <div className="absolute inset-0 -z-10 bg-[#020617]" />
+      <div className={styles.contentBounds}>
+        
+        {/* HERO HEADER REGION */}
+        <div className={styles.heroCard}>
+          <div className={styles.heroMeshGlow} />
 
-      {/* GLOW 1 */}
+          <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-8 xl:gap-12 relative z-10">
+            {/* Core Assessment Content */}
+            <div className="flex flex-col justify-between">
+              <div>
+                <div className={styles.pillBadge}>
+                  <LuSparkles />
+                  <span>AI Interactive Assessment</span>
+                </div>
 
-      <div
-        className="
-          absolute
-
-          top-0
-          left-0
-
-          w-[420px]
-          h-[420px]
-
-          rounded-full
-
-          bg-fuchsia-500/10
-
-          blur-[140px]
-
-          opacity-70
-        "
-      />
-
-      {/* GLOW 2 */}
-
-      <div
-        className="
-          absolute
-
-          bottom-0
-          right-0
-
-          w-[450px]
-          h-[450px]
-
-          rounded-full
-
-          bg-violet-500/10
-
-          blur-[160px]
-
-          opacity-70
-        "
-      />
-
-      <div className="relative z-10 max-w-7xl mx-auto px-4 md:px-6">
-        {/* HERO */}
-
-        <div
-          className="
-            relative
-            isolate
-            overflow-hidden
-
-            rounded-[40px]
-
-            border border-white/10
-
-            bg-gradient-to-br
-            from-slate-900/95
-            via-[#07112b]
-            to-slate-950
-
-            backdrop-blur-2xl
-
-            p-6
-            md:p-10
-            xl:p-12
-            ring-1 ring-white/5
-          "
-          style={{
-            clipPath: "inset(0 round 40px)",
-          }}
-        >
-          {/* HERO GRADIENT */}
-
-          <div
-            className="
-              absolute
-
-              top-[-120px]
-              right-[-60px]
-
-              w-[320px]
-              h-[320px]
-
-              rounded-full
-
-              bg-gradient-to-br
-              from-violet-500/20
-              to-fuchsia-500/20
-
-              blur-[120px]
-            "
-          />
-
-          {/* GRID */}
-
-          <div
-            className="
-              relative z-10
-
-              grid
-              xl:grid-cols-[1fr_320px]
-
-              gap-10
-            "
-          >
-            {/* LEFT SIDE */}
-
-            <div>
-              {/* BADGE */}
-
-              <div
-                className="
-                  inline-flex
-
-                  items-center gap-2
-
-                  px-5 py-3
-
-                  rounded-full
-
-                  border border-violet-500/20
-
-                  bg-violet-500/10
-
-                  text-violet-300
-
-                  backdrop-blur-xl
-
-                  shadow-lg
-                  shadow-violet-500/10
-
-                  animate-[pulse_4s_ease-in-out_infinite]
-                "
-              >
-                <LuSparkles />
-
-                <span className="font-medium">AI Powered Interview</span>
-              </div>
-
-              {/* TITLE */}
-
-              <div className="mt-8">
-                <h1
-                  className="
-                    text-5xl
-                    md:text-6xl
-                    xl:text-7xl
-
-                    font-black
-
-                    leading-[0.95]
-
-                    tracking-tight
-                  "
-                >
-                  <span className="text-white">{interview.role}</span>
+                <h1 className="mt-6 text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-none">
+                  {interview.role}
                 </h1>
 
-                <p
-                  className="
-                    mt-6
-
-                    max-w-2xl
-
-                    text-slate-400
-
-                    text-lg
-
-                    leading-relaxed
-                  "
-                >
-                  Personalized AI interview preparation with real-world
-                  technical questions, smart evaluations, and role-focused
-                  practice sessions.
+                <p className="mt-4 text-sm sm:text-base md:text-lg text-slate-400 max-w-2xl font-medium leading-relaxed">
+                  Personalized AI interview preparation environment featuring production-grade core technical challenges, evaluation metrics, and comprehensive post-session telemetry.
                 </p>
               </div>
 
-              {/* TECH STACK */}
-
-              <div className="mt-10">
-                <p
-                  className="
-                    text-sm
-
-                    uppercase
-
-                    tracking-[0.25em]
-
-                    text-slate-500
-
-                    mb-5
-                  "
-                >
-                  Technologies
+              {/* Dynamic Technologies Segment */}
+              <div className="mt-8 lg:mt-12">
+                <p className="text-xs uppercase font-bold tracking-[0.2em] text-slate-500 mb-4">
+                  Target Stack Focus
                 </p>
-
-                <div className="flex flex-wrap gap-4">
-                  {interview.technologies.map((tech, index) => (
-                    <div
-                      key={tech}
-                      className="
-                          group
-
-                          relative
-
-                          overflow-hidden
-
-                          px-5 py-3
-
-                          rounded-2xl
-
-                          border border-white/10
-
-                          bg-white/5
-
-                          backdrop-blur-xl
-
-                          hover:border-violet-500/30
-
-                          transition-all duration-300
-
-                          hover:-translate-y-1
-                        "
-                      style={{
-                        animationDelay: `${index * 100}ms`,
-                      }}
-                    >
-                      <div
-                        className="
-                            absolute inset-0
-
-                            opacity-0
-                            group-hover:opacity-100
-
-                            transition-opacity duration-500
-
-                            bg-gradient-to-r
-                            from-violet-500/10
-                            to-fuchsia-500/10
-                          "
-                      />
-
-                      <span
-                        className="
-                            relative z-10
-
-                            text-sm
-                            font-medium
-
-                            text-slate-200
-                          "
-                      >
-                        {tech}
-                      </span>
+                <div className="flex flex-wrap gap-2.5">
+                  {interview.technologies.map((tech) => (
+                    <div key={tech} className={styles.techTag}>
+                      <div className={styles.techTagGlow} />
+                      <span className="relative z-10">{tech}</span>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            {/* RIGHT SIDE */}
-
-            <div
-              className="
-                flex
-                xl:flex-col
-
-                gap-5
-
-                overflow-x-auto
-
-                xl:overflow-visible
-              "
-            >
-              <MiniCard
-                icon={<LuBrain />}
-                title="Difficulty"
-                value={interview.difficulty}
-              />
-
-              <MiniCard
-                icon={<LuClock3 />}
-                title="Experience"
-                value={`${interview.experience} Years`}
-              />
-
-              <MiniCard
-                icon={<LuCalendarDays />}
-                title="Created"
-                value={new Date(interview.createdAt).toLocaleDateString()}
-              />
+            {/* Config Side Panels */}
+            <div className="flex xl:flex-col gap-4 overflow-x-auto pb-2 xl:pb-0 xl:overflow-visible scrollbar-none snap-x">
+              <MiniCard icon={<LuBrain />} title="Difficulty Status" value={interview.difficulty} />
+              <MiniCard icon={<LuClock3 />} title="Experience Tier" value={`${interview.experience} Years`} />
+              <MiniCard icon={<LuCalendarDays />} title="Generated Timeline" value={new Date(interview.createdAt).toLocaleDateString()} />
             </div>
           </div>
         </div>
 
-        {/* QUESTIONS SECTION */}
-
-        <div className="mt-12">
-          {/* HEADER */}
-
-          <div
-            className="
-              flex
-              flex-col
-              lg:flex-row
-
-              lg:items-center
-              lg:justify-between
-
-              gap-6
-
-              mb-8
-            "
-          >
+        {/* INTERVIEW TEST QUESTIONS CONSOLE */}
+        <div className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 border-b border-white/[0.04] pb-6">
             <div>
-              <h2
-                className="
-                  text-4xl
-
-                  font-black
-
-                  tracking-tight
-                "
-              >
-                AI Questions
-              </h2>
-
-              <p className="text-slate-400 mt-3 text-lg">
-                Generate intelligent interview questions tailored for this role.
-              </p>
+              <h2 className={styles.sectionTitle}>AI Evaluation Parameters</h2>
+              <p className={styles.sectionDesc}>Intelligent scenarios curated dynamically for your position parameters.</p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto">
-              {/* GENERATE BUTTON */}
-              <div className="w-full sm:w-[280px]">
+            {/* Action Triggers */}
+            <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+              <div className="w-full sm:w-[220px]">
                 <Button
-                  label={
-                    loading
-                      ? "Generating..."
-                      : questions.length
-                        ? "Regenerate Questions"
-                        : "Generate Questions"
-                  }
+                  label={loading ? "Analyzing Matrix..." : questions.length ? "Regenerate Questions" : "Generate Questions"}
                   onClick={handleGenerateQuestions}
                   disabled={loading}
                 />
               </div>
 
-              {/* START INTERVIEW BUTTON */}
               {questions.length > 0 && (
                 <button
                   onClick={() => navigate(`/interview/session/${id}`)}
-                  className="
-        px-6 py-3
-
-        rounded-2xl
-
-        bg-gradient-to-r
-        from-violet-600
-        to-fuchsia-600
-
-        hover:from-violet-500
-        hover:to-fuchsia-500
-
-        transition-all duration-300
-
-        font-semibold
-
-        shadow-xl
-        shadow-violet-500/20
-
-        hover:scale-[1.02]
-
-        active:scale-[0.98]
-      "
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white font-bold transition-all duration-300 shadow-xl shadow-purple-500/20 active:scale-[0.98]"
                 >
-                  Start Interview
+                  <span>Launch Live Session</span>
+                  <LuArrowRight className="text-lg" />
                 </button>
               )}
             </div>
           </div>
 
-          {/* EMPTY STATE */}
-
+          {/* EMPTY ASSESSMENT PLACEHOLDER */}
           {!questions.length && (
-            <div
-              className="
-                relative
-
-                overflow-hidden
-
-                rounded-[32px]
-
-                border border-dashed border-white/10
-
-                bg-white/[0.03]
-
-                p-10
-                md:p-16
-
-                text-center
-              "
-            >
-              <div
-                className="
-                  absolute
-
-                  top-0 left-1/2
-
-                  -translate-x-1/2
-
-                  w-[260px]
-                  h-[260px]
-
-                  bg-violet-500/10
-
-                  blur-[120px]
-                "
-              />
-
-              <div className="relative z-10">
-                <div
-                  className="
-                    w-24 h-24
-
-                    mx-auto
-
-                    rounded-[30px]
-
-                    bg-gradient-to-br
-                    from-violet-500
-                    to-fuchsia-500
-
-                    flex items-center justify-center
-
-                    text-5xl
-
-                    shadow-2xl
-                    shadow-violet-500/20
-
-                    animate-bounce
-                  "
-                >
+            <div className="relative overflow-hidden rounded-3xl border border-dashed border-white/10 bg-white/[0.01] p-12 text-center max-w-4xl mx-auto mt-6">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[200px] h-[200px] bg-purple-500/5 blur-3xl pointer-events-none" />
+              <div className="relative z-10 space-y-4">
+                <div className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-violet-500/20 to-fuchsia-500/20 border border-violet-500/20 flex items-center justify-center text-3xl shadow-inner">
                   🤖
                 </div>
-
-                <h3
-                  className="
-                    text-3xl
-
-                    font-black
-
-                    mt-8
-                    mb-4
-                  "
-                >
-                  No Questions Generated
-                </h3>
-
-                <p
-                  className="
-                    max-w-2xl
-
-                    mx-auto
-
-                    text-slate-400
-
-                    leading-relaxed
-                    text-lg
-                  "
-                >
-                  Generate personalized AI interview questions based on your
-                  selected role, experience level, and technologies.
+                <h3 className="text-xl font-bold text-white">Console Engine Dormant</h3>
+                <p className="text-sm text-slate-400 max-w-md mx-auto leading-relaxed">
+                  Trigger the generator matrix link above to pull customized real-time parameters directly into your active window workspace.
                 </p>
               </div>
             </div>
           )}
 
-          {/* QUESTIONS */}
-
-          <div className="space-y-5">
+          {/* GENERATED QUESTIONS COMPILER MATRIX */}
+          <div className="grid grid-cols-1 gap-4">
             {questions.map((question, index) => (
-              <div
-                key={question._id}
-                className="
-                    group
+              <div key={question._id} className={styles.questionCard}>
+                <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-violet-500/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                
+                <div className={styles.questionIndexBox}>
+                  {String(index + 1).padStart(2, "0")}
+                </div>
 
-                    relative
-
-                    overflow-hidden
-
-                    rounded-[32px]
-
-                    border border-white/10
-
-                    bg-gradient-to-br
-                    from-slate-900/90
-                    to-slate-950
-
-                    backdrop-blur-2xl
-
-                    p-6
-                    md:p-7
-
-                    transition-all duration-500
-
-                    hover:border-violet-500/30
-                    hover:-translate-y-1
-                    hover:shadow-[0_20px_60px_rgba(139,92,246,0.15)]
-                  "
-              >
-                {/* HOVER GLOW */}
-
-                <div
-                  className="
-                      absolute
-
-                      top-0
-                      right-0
-
-                      w-40 h-40
-
-                      rounded-full
-
-                      bg-violet-500/10
-
-                      blur-3xl
-
-                      opacity-0
-
-                      group-hover:opacity-100
-
-                      transition-all duration-500
-                    "
-                />
-
-                <div
-                  className="
-                      relative z-10
-
-                      flex items-start gap-5
-                    "
-                >
-                  {/* NUMBER */}
-
-                  <div
-                    className="
-                        w-14 h-14
-
-                        shrink-0
-
-                        rounded-2xl
-
-                        bg-gradient-to-br
-                        from-violet-600
-                        via-fuchsia-500
-                        to-pink-500
-
-                        flex items-center justify-center
-
-                        text-lg
-                        font-black
-
-                        shadow-xl
-                        shadow-violet-500/20
-                      "
-                  >
-                    {index + 1}
-                  </div>
-
-                  {/* CONTENT */}
-
-                  <div className="flex-1">
-                    <p
-                      className="
-                          text-lg
-                          md:text-xl
-
-                          leading-relaxed
-
-                          text-slate-100
-                        "
-                    >
-                      {question.question}
-                    </p>
-
-                    <div className="mt-6">
-                      <span
-                        className="
-                            inline-flex
-
-                            items-center gap-2
-
-                            px-4 py-2
-
-                            rounded-full
-
-                            bg-violet-500/10
-
-                            border border-violet-500/20
-
-                            text-violet-300
-
-                            text-sm
-                            font-medium
-                          "
-                      >
-                        <LuSparkles />
-
-                        {question.type}
-                      </span>
-                    </div>
+                <div className="flex-1 space-y-3.5 pt-1">
+                  <p className="text-base sm:text-lg font-bold text-slate-200 leading-snug group-hover:text-white transition-colors">
+                    {question.question}
+                  </p>
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.03] border border-white/[0.06] text-xs font-semibold text-violet-400">
+                      <LuSparkles className="text-xs" />
+                      {question.type}
+                    </span>
                   </div>
                 </div>
               </div>
             ))}
           </div>
         </div>
+
       </div>
     </div>
   );
 };
 
+// Sub-Component Mini Metrics Card Sheet
 interface MiniCardProps {
   icon: React.ReactNode;
-
   title: string;
-
   value: string;
 }
 
 const MiniCard = ({ icon, title, value }: MiniCardProps) => {
   return (
-    <div
-      className="
-        group
-
-        relative
-
-        overflow-hidden
-
-        min-w-[240px]
-        xl:min-w-full
-
-        rounded-[28px]
-
-        border border-white/10
-
-        bg-white/[0.04]
-
-        backdrop-blur-xl
-
-        p-6
-
-        transition-all duration-300
-
-        hover:border-violet-500/30
-        hover:-translate-y-1
-      "
-    >
-      <div
-        className="
-          absolute
-
-          inset-0
-
-          opacity-0
-
-          group-hover:opacity-100
-
-          transition-opacity duration-500
-
-          bg-gradient-to-br
-          from-violet-500/10
-          to-fuchsia-500/10
-        "
-      />
-
-      <div className="relative z-10">
-        <div
-          className="
-            w-12 h-12
-
-            rounded-2xl
-
-            bg-violet-500/10
-
-            border border-violet-500/20
-
-            flex items-center justify-center
-
-            text-violet-400
-            text-xl
-
-            mb-5
-          "
-        >
+    <div className="group relative overflow-hidden min-w-[200px] xl:min-w-full shrink-0 snap-center rounded-2xl sm:rounded-3xl border border-white/[0.05] bg-white/[0.02] hover:bg-white/[0.04] backdrop-blur-md p-5 transition-all duration-300 border-b-2 hover:border-b-violet-500/50 hover:-translate-y-1">
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-violet-500/5 to-transparent pointer-events-none" />
+      <div className="relative z-10 flex flex-row xl:flex-col items-center xl:items-start gap-4 xl:gap-0">
+        <div className="w-10 h-10 shrink-0 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-center text-violet-400 text-lg xl:mb-4">
           {icon}
         </div>
-
-        <p className="text-slate-400 text-sm">{title}</p>
-
-        <h3
-          className="
-            text-2xl
-
-            font-black
-
-            mt-2
-          "
-        >
-          {value}
-        </h3>
+        <div>
+          <p className="text-slate-500 font-semibold tracking-wide text-xs uppercase">{title}</p>
+          <h3 className="text-lg sm:text-xl font-black text-slate-200 mt-0.5 capitalize">{value}</h3>
+        </div>
       </div>
     </div>
   );

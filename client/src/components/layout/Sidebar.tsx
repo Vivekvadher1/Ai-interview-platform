@@ -5,7 +5,6 @@ import {
   LuFileCode2,
   LuSettings2,
 } from "react-icons/lu";
-
 import { NavLink } from "react-router-dom";
 
 const Sidebar = () => {
@@ -13,51 +12,52 @@ const Sidebar = () => {
     <aside
       className="
         hidden md:flex
-
         flex-col
-
-        w-[270px]
-
-        min-h-[calc(100vh-72px)]
-
-        border-r border-white/10
-
-        bg-slate-950/70
+        w-[260px]
+        h-screen
+        sticky
+        top-0
+        left-0
+        border-r 
+        border-white/[0.06]
+        bg-[#05020a]/80
         backdrop-blur-xl
-
-        px-4 py-6
+        px-3 
+        py-6
+        z-50
+        select-none
       "
     >
-      {/* NAVIGATION */}
+     
 
-      <nav className="flex flex-col gap-2">
-
+      {/* NAVIGATION LAYER */}
+      <nav className="flex flex-col gap-1.5 flex-1">
         <SidebarItem
-          icon={<LuLayoutDashboard size={20} />}
+          icon={<LuLayoutDashboard size={18} />}
           label="Dashboard"
           to="/dashboard"
         />
 
         <SidebarItem
-          icon={<LuMessageSquare size={20} />}
+          icon={<LuMessageSquare size={18} />}
           label="AI Interview"
           to="/interview"
         />
 
         <SidebarItem
-          icon={<LuFileCode2 size={20} />}
+          icon={<LuFileCode2 size={18} />}
           label="Coding Round"
           to="/coding"
         />
 
         <SidebarItem
-          icon={<LuChartBar size={20} />}
+          icon={<LuChartBar size={18} />}
           label="Analytics"
           to="/analytics"
         />
 
         <SidebarItem
-          icon={<LuSettings2 size={20} />}
+          icon={<LuSettings2 size={18} />}
           label="Settings"
           to="/settings"
         />
@@ -68,67 +68,63 @@ const Sidebar = () => {
 
 interface SidebarItemProps {
   icon: React.ReactNode;
-
   label: string;
-
   to: string;
 }
 
-const SidebarItem = ({
-  icon,
-  label,
-  to,
-}: SidebarItemProps) => {
+const SidebarItem = ({ icon, label, to }: SidebarItemProps) => {
   return (
     <NavLink
       to={to}
       className={({ isActive }) =>
         `
           group
-
-          flex items-center gap-4
-
+          relative
+          flex items-center gap-3.5
           px-4 py-3
-
-          rounded-2xl
-
-          transition-all duration-300
-
+          rounded-xl
+          transition-all duration-200
+          text-sm font-medium
           ${
             isActive
               ? `
-                bg-gradient-to-r
-                from-violet-600
-                to-fuchsia-600
-
+                bg-gradient-to-r from-violet-500/10 to-fuchsia-500/5
                 text-white
-
-                shadow-lg
-                shadow-violet-500/20
+                shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]
               `
               : `
                 text-slate-400
-
-                hover:bg-white/5
-                hover:text-white
+                hover:bg-white/[0.03]
+                hover:text-slate-200
               `
           }
         `
       }
     >
-      <div
-        className="
-          transition-transform duration-300
+      {/* ACTIVE GLOW PILL INDICATOR */}
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <div className="absolute left-0 w-1 h-5 bg-gradient-to-b from-violet-500 to-fuchsia-500 rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.5)]" />
+          )}
+          
+          {/* ICON SECTION */}
+          <div
+            className={`
+              transition-transform duration-200 
+              group-hover:scale-105 flex items-center justify-center
+              ${isActive ? "text-violet-400" : "text-slate-400 group-hover:text-slate-200"}
+            `}
+          >
+            {icon}
+          </div>
 
-          group-hover:scale-110
-        "
-      >
-        {icon}
-      </div>
-
-      <span className="font-medium">
-        {label}
-      </span>
+          {/* LABEL */}
+          <span className="tracking-wide">
+            {label}
+          </span>
+        </>
+      )}
     </NavLink>
   );
 };
