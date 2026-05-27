@@ -54,7 +54,7 @@ const getInterviewById = asyncHandler(async (req, res) => {
 
   // ------- Authorization -------------
   if (interview.user.toString() !== req.user._id.toString()) {
-    return res.status(401);
+     res.status(401);
     throw new Error("Not Authorized");
   }
 

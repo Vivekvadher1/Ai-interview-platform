@@ -18,7 +18,7 @@ import Analytics from "../pages/analytics/Analytics";
 
 import Settings from "../pages/settings/Settings";
 
-import Coding from "../pages/coding/Coding";
+import Coding from "../pages/coding/CodingWorkspace";
 
 import ProtectedRoute from "./ProtectedRoute";
 import InterviewSession from "../pages/interview/InterviewSession";

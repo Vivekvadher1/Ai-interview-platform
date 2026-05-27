@@ -66,7 +66,7 @@ const InterviewSession = () => {
     } finally {
       setSubmitting(false);
     }
-  };
+  };  
 
   const handleTimeUp = () => {
     if (hasSubmittedRef.current) return;
@@ -175,7 +175,16 @@ const InterviewSession = () => {
           <button
             disabled={submitting}
             onClick={() => setShowQuitModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/20 rounded-xl transition-all duration-200 disabled:opacity-30"
+            className="
+            flex items-center
+             gap-1.5 px-3 py-1.5 
+             sm:px-3.5 sm:py-2 text-[11px] 
+             sm:text-xs font-bold text-rose-400 
+             hover:text-rose-300 bg-rose-500/5 
+             hover:bg-rose-500/10 border border-rose-500/10 
+             hover:border-rose-500/20 rounded-xl 
+             transition-all duration-200 disabled:opacity-30
+             "
           >
             <svg
               className="w-3.5 h-3.5"

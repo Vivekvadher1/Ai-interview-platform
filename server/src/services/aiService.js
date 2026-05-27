@@ -61,7 +61,7 @@
 
 const client = require("./aiClient");
 
-// ------------------ Generate Interview Questions -------------
+// ---------------- GENERATE QUESTIONS ----------------
 
 const generateQuestions = async ({
   role,
@@ -70,62 +70,111 @@ const generateQuestions = async ({
   technologies,
 }) => {
   const prompt = `
-    Generate 5 technical interview questions.
+You are a senior FAANG interviewer.
 
-      Role: ${role}
-      Experience: ${experience} years
-      Difficulty: ${difficulty}
-      Technologies: ${(technologies || []).join(", ")}
+Generate 5 realistic interview questions.
 
-      IMPORTANT:
-      Return ONLY valid JSON.
+Role:
+${role}
 
-      Format:
-      [
-        {
-          "question": "Explain React hooks"
-        }
-      ]
+Experience:
+${experience} years
 
-        Do not add markdown.
-    Do not add explanation.
-      `;
+Difficulty:
+${difficulty}
 
-  const response = await client.chat.completions.create({
-    model: "llama-3.3-70b-versatile",
+Technologies:
+${(technologies || []).join(", ")}
 
-    messages: [
-      {
-        role: "user",
-        content: prompt,
-      },
-    ],
+IMPORTANT RULES:
 
-    temperature: 0.7,
-  });
+1. Return ONLY valid JSON
+2. No markdown
+3. No explanation
+4. Questions must feel realistic
+5. Include mixed question types:
 
-  // ---------- AI Response ----------
+   * Technical
+   * Behavioral
+   * Coding
 
-  const content = response.choices[0].message.content;
+RESPONSE FORMAT:
 
-  // ---------- Cleanup ----------
-  const cleanedContent = content
-    .replace(/```json/g, "")
-    .replace(/```/g, "")
-    .trim();
+[
+{
+"question": "Explain React useEffect lifecycle.",
 
-  // ---------- PARSE JSON ----------
+"type": "Technical",
+
+"difficulty": "Medium",
+
+"technologies": ["React"],
+
+"hints": [
+  "Discuss dependency array",
+  "Mention cleanup function"
+],
+
+"expectedAnswer": "Candidate should explain lifecycle behavior and dependency tracking."
+
+}
+]
+
+QUESTION TYPE RULES:
+
+* Technical → theory/concepts
+* Behavioral → teamwork/problem solving
+* Coding → algorithm/problem solving
+
+DIFFICULTY RULES:
+
+* Easy
+* Medium
+* Hard
+
+TECH RULES:
+
+* technologies must match provided stack
+  `;
 
   try {
-    return JSON.parse(cleanedContent);
-  } catch (error) {
-    const match = cleaned.match(/\[[\s\S]*\]/);
+    const response = await client.chat.completions.create({
+      model: "llama-3.3-70b-versatile",
+
+      messages: [
+        {
+          role: "user",
+          content: prompt,
+        },
+      ],
+
+      temperature: 0.7,
+    });
+
+    // ---------------- AI RESPONSE ----------------
+
+    const content = response.choices[0].message.content;
+
+    // ---------------- CLEANUP ----------------
+
+    const cleanedContent = content
+      .replace(/json/g, "")
+      .replace(/`/g, "")
+      .trim();
+    
+    // ---------------- EXTRACT JSON ----------------
+
+    const match = cleanedContent.match(/\[[\s\S]*\]/);
 
     if (!match) {
       throw new Error("Invalid AI response format");
     }
 
     return JSON.parse(match[0]);
+  } catch (error) {
+    console.log("Question Generation Error:", error.message);
+
+    return [];
   }
 };
 

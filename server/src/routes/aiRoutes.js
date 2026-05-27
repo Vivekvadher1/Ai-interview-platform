@@ -3,7 +3,7 @@ const express = require("express");
 const {
     generateInterviewQuestions,
     getInterviewQuestions,
-} = require("../controllers/aiControllers");
+} = require("../controllers/aiController");
 
 const {
     protect,

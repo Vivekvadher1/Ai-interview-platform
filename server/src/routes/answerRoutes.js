@@ -1,6 +1,9 @@
 const express = require("express");
 const { protect } = require("../middleware/authMiddleware");
-const { submitAnswers, getInterviewResults } = require("../controllers/answerController");
+const {
+    submitAnswers,
+    getInterviewResults
+} = require("../controllers/answerController");
 
 const router = express.Router();
 

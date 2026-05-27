@@ -1,44 +1,105 @@
-const mongoose =
-  require("mongoose");
+const mongoose = require("mongoose");
 
-const questionSchema =
-  new mongoose.Schema(
-    {
-      interview: {
-        type:
-          mongoose.Schema.Types
-            .ObjectId,
+// --------------- Test case -----------
+const testCaseSchema = new mongoose.Schema(
+  {
+    input: {
+      type: String,
+      default: "",
+    },
+    output: {
+      type: String,
+      default: "",
+    },
+  },
+  {
+    _id: false,
+  },
+);
 
-        ref: "Interview",
+const questionSchema = new mongoose.Schema(
+  {
+    interview: {
+      type: mongoose.Schema.Types.ObjectId,
 
-        required: true,
-      },
+      ref: "Interview",
 
-      question: {
+      required: true,
+      index: true,
+    },
+
+    question: {
+      type: String,
+
+      required: true,
+      trim: true,
+    },
+
+    type: {
+      type: String,
+
+      enum: ["Technical", "Behavioral", "Coding"],
+
+      default: "Technical",
+
+      required: true,
+    },
+
+    difficulty: {
+      type: String,
+
+      enum: ["Easy", "Medium", "Hard"],
+
+      default: "Medium",
+    },
+
+    technologies: {
+      type: [String],
+
+      default: [],
+    },
+
+    coding: {
+      language: {
         type: String,
 
-        required: true,
+        default: "",
       },
 
-      type: {
+      starterCode: {
         type: String,
+        default: "",
+      },
 
-        enum: [
-          "Technical",
-          "Behavioral",
-          "Coding",
-        ],
+      expectedOutput: {
+        type: String,
+        default: "",
+      },
 
-        required: true,
+      testCases: {
+        type: [testCaseSchema],
+        default: [],
       },
     },
-    {
-      timestamps: true,
-    }
-  );
 
-module.exports =
-  mongoose.model(
-    "Question",
-    questionSchema
-  );
+    hints: {
+      type: [String],
+      default: [],
+    },
+
+    expectedAnswer: {
+      type: String,
+      default: "",
+    },
+
+    order: {
+      type: Number,
+      default: 0,
+    },
+  },
+  {
+    timestamps: true,
+  },
+);
+
+module.exports = mongoose.model("Question", questionSchema);

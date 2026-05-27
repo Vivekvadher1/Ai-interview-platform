@@ -8,42 +8,43 @@ import {
   LuArrowRight,
 } from "react-icons/lu";
 
-import { createInterview } from "../../services/interviewService";
+import { createInterview, generateInterviewQuestions } from "../../services/interviewService";
+
 import Button from "../../components/ui/Button";
+
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 
 const styles = {
   // Completely unified container utilizing the layout's underlying background
   container: "relative min-h-screen w-full text-slate-100 p-6 sm:p-10 lg:p-12 overflow-x-hidden select-none",
-  
+
   // Refined soft background accents that stretch across the entire layout fluidly
   glowLeft: "absolute top-[5%] left-[10%] w-[500px] h-[500px] bg-violet-600/10 blur-[150px] rounded-full pointer-events-none",
   glowRight: "absolute bottom-[15%] right-[5%] w-[600px] h-[600px] bg-fuchsia-500/8 blur-[160px] rounded-full pointer-events-none",
-  
+
   wrapper: "relative z-10 max-w-6xl mx-auto space-y-12",
-  
+
   // Header Elements
   badge: "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-violet-500/20 bg-violet-500/5 text-violet-300 text-xs sm:text-sm font-medium tracking-wide mb-3",
   heading: "text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight text-white",
   description: "text-slate-400 mt-3 text-base sm:text-lg max-w-2xl leading-relaxed",
-  
+
   // Two-column layout that feels like one cohesive dashboard grid
   mainGrid: "grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12 lg:gap-16 items-start pt-4",
-  
+
   // Clean, borderless transparent form container (removes the "separate card" feel)
   formContainer: "relative space-y-8 z-10 w-full",
-  
+
   // Inputs & Labels
   label: "flex items-center gap-2.5 mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400/90",
   input: "w-full px-5 py-4 rounded-xl bg-white/[0.03] border border-white/[0.07] outline-none text-white placeholder:text-slate-600 focus:border-violet-500/70 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/5 transition-all duration-200 shadow-sm",
-  
+
   // Difficulty Selection Row
   difficultyGrid: "grid grid-cols-3 gap-3",
-  difficultyBtn: (isActive: boolean) => `py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-200 border ${
-    isActive
-      ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent shadow-lg shadow-violet-600/30 scale-[1.02]"
-      : "bg-white/[0.02] border-white/[0.06] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200 hover:border-white/[0.12]"
-  }`
+  difficultyBtn: (isActive: boolean) => `py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-200 border ${isActive
+    ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent shadow-lg shadow-violet-600/30 scale-[1.02]"
+    : "bg-white/[0.02] border-white/[0.06] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200 hover:border-white/[0.12]"
+    }`
 };
 
 const CreateInterview = () => {
@@ -64,15 +65,21 @@ const CreateInterview = () => {
         .map((tech) => tech.trim())
         .filter(Boolean);
 
-      await createInterview({
+      const interview = await createInterview({
         role,
         experience: Number(experience) || 0,
         difficulty,
         technologies: techArray,
       });
 
+      await generateInterviewQuestions(
+        interview._id
+      );
+
       showSuccessToast("Interview created successfully 🚀");
-      navigate("/dashboard");
+
+      navigate(`/interview/session/${interview._id}`);
+
     } catch (error) {
       console.error(error);
       showErrorToast("Failed to create interview");
@@ -109,7 +116,7 @@ const CreateInterview = () => {
         <div className={styles.mainGrid}>
           {/* LEFT: INTEGRATED CONFIGURATION FORM */}
           <form onSubmit={handleCreateInterview} className={styles.formContainer}>
-            
+
             {/* Row Grid for Role and Experience */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
