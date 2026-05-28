@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { LuBrain, LuClock3, LuSparkles, LuCalendarDays, LuArrowRight } from "react-icons/lu";
 import { getInterviewById, getInterviewQuestions } from "../../services/interviewService";
-import { generateQuestions } from "../../services/aiService";
 import type { Question } from "../../types/question";
 import Button from "../../components/ui/Button";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
+import { generateQuestions } from "../../services/aiService";
 
 interface Interview {
   _id: string;

@@ -71,7 +71,6 @@ const submitAnswers = asyncHandler(async (req, res) => {
         };
       }
 
-
       // ---------------- SAVE ANSWER ----------------
       return await Answer.create({
         interview: interviewId,

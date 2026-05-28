@@ -7,11 +7,12 @@ const connectDB = require("./src/config/db");
 
 const authRoutes = require("./src/routes/authRoutes");
 const interviewRoutes = require("./src/routes/interviewRoutes");
-const aiRoutes = require("./src/routes/aiRoutes");
+// const aiRoutes = require("./src/routes/aiRoutes");
 const answerRoutes = require("./src/routes/answerRoutes");
 const analyticsRoutes = require("./src/routes/analyticsRoutes");
 const questionRoutes = require("./src/routes/questionRoutes");
-const codeExecutionRoutes = require("./src/routes/codeExecutionRoutes")
+const codeExecutionRoutes = require("./src/routes/codeExecutionRoutes");
+const codingRoutes = require("./src/routes/codingRoutes");
 
 const { errorHandler, notFound } = require("./src/middleware/errorMiddleware");
 
@@ -33,7 +34,7 @@ app.use("/api/auth", authRoutes);
 
 app.use("/api/interviews", interviewRoutes);
 
-app.use("/api/ai", aiRoutes);
+// app.use("/api/ai", aiRoutes);
 
 app.use("/api/answers", answerRoutes);
 
@@ -42,6 +43,8 @@ app.use("/api/analytics", analyticsRoutes);
 app.use("/api/questions", questionRoutes);
 
 app.use("/api/code", codeExecutionRoutes);
+
+app.use("/api/coding", codingRoutes);
 
 app.get("/", (req, res) => {
   res.json({

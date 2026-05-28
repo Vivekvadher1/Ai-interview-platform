@@ -70,11 +70,39 @@ const questionSchema = new mongoose.Schema(
         type: String,
         default: "",
       },
+      functionName: {
+        type: String,
+        default: "",
+      },
 
       expectedOutput: {
         type: String,
         default: "",
       },
+
+      constraints: {
+        type: [String],
+        default: [],
+      },
+
+      examples: [
+        {
+          input: {
+            type: String,
+            default: "",
+          },
+
+          output: {
+            type: String,
+            default: "",
+          },
+
+          explanation: {
+            type: String,
+            default: "",
+          },
+        },
+      ],
 
       testCases: {
         type: [testCaseSchema],

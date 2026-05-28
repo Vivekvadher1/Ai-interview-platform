@@ -1,76 +1,76 @@
-const Interview = require("../models/Interview");
-const Question = require("../models/Question");
-const Answer = require("../models/Answer");
+// const Interview = require("../models/Interview");
+// const Question = require("../models/Question");
+// const Answer = require("../models/Answer");
 
-const { generateQuestions } = require("../services/aiService");
+// const { generateQuestions } = require("../services/aiService");
 
-const asyncHandler = require("../utils/asyncHandler");
+// const asyncHandler = require("../utils/asyncHandler");
 
-// ----------------- Generate Interview Questions -------------
-const generateInterviewQuestions = asyncHandler(async (req, res) => {
-  const { interviewId } = req.body;
+// // ----------------- Generate Interview Questions -------------
+// const generateInterviewQuestions = asyncHandler(async (req, res) => {
+//   const { interviewId } = req.body;
 
-  // ------------- Validate Interview ----------------
-  const interview = await Interview.findById(interviewId);
+//   // ------------- Validate Interview ----------------
+//   const interview = await Interview.findById(interviewId);
 
-  if (!interview) {
-    res.status(404);
-    throw new Error("Interview not Scheduled");
-  }
+//   if (!interview) {
+//     res.status(404);
+//     throw new Error("Interview not Scheduled");
+//   }
 
-  // ----------------------- Authorization --------------
+//   // ----------------------- Authorization --------------
 
-  if (interview.user.toString() !== req.user._id.toString()) {
-    res.status(401);
-    throw new Error("Not Authorized");
-  }
+//   if (interview.user.toString() !== req.user._id.toString()) {
+//     res.status(401);
+//     throw new Error("Not Authorized");
+//   }
 
-  // ----------- Remove Old Question & Answer -----------
-  await Question.deleteMany({
-    interview: interview._id,
-  });
+//   // ----------- Remove Old Question & Answer -----------
+//   await Question.deleteMany({
+//     interview: interview._id,
+//   });
 
-  await Answer.deleteMany({
-    interview: interview._id,
-  });
+//   await Answer.deleteMany({
+//     interview: interview._id,
+//   });
 
-  // ---------------- Generate AI Questions --------------
+//   // ---------------- Generate AI Questions --------------
 
-  const aiQuestions = await generateQuestions({
-    role: interview.role,
-    experience: interview.experience,
-    difficulty: interview.difficulty,
-    technologies: interview.technologies,
-  });
+//   const aiQuestions = await generateQuestions({
+//     role: interview.role,
+//     experience: interview.experience,
+//     difficulty: interview.difficulty,
+//     technologies: interview.technologies,
+//   });
 
-  // Save to Database
-  const savedQuestions = [];
+//   // Save to Database
+//   const savedQuestions = [];
 
-  for (const item of aiQuestions) {
-    const savedQuestion = await Question.create({
-      interview: interview._id,
-      question: item.question,
-      type: "Technical",
-    });
+//   for (const item of aiQuestions) {
+//     const savedQuestion = await Question.create({
+//       interview: interview._id,
+//       question: item.question,
+//       type: "Technical",
+//     });
 
-    savedQuestions.push(savedQuestion);
-  }
+//     savedQuestions.push(savedQuestion);
+//   }
 
-  res.status(201).json(savedQuestions);
-});
+//   res.status(201).json(savedQuestions);
+// });
 
-// -------------------- Get Interview Questions ------------
-const getInterviewQuestions = asyncHandler(async (req, res) => {
-  const { interviewId } = req.params;
+// // -------------------- Get Interview Questions ------------
+// const getInterviewQuestions = asyncHandler(async (req, res) => {
+//   const { interviewId } = req.params;
 
-  const questions = await Question.find({
-    interview: interviewId,
-  });
+//   const questions = await Question.find({
+//     interview: interviewId,
+//   });
 
-  res.json(questions);
-});
+//   res.json(questions);
+// });
 
-module.exports = {
-  generateInterviewQuestions,
-  getInterviewQuestions,
-};
+// module.exports = {
+//   generateInterviewQuestions,
+//   getInterviewQuestions,
+// };

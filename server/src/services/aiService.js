@@ -72,7 +72,7 @@ const generateQuestions = async ({
   const prompt = `
 You are a senior FAANG interviewer.
 
-Generate 5 realistic interview questions.
+Generate EXACTLY 5 interview questions.
 
 Role:
 ${role}
@@ -92,50 +92,115 @@ IMPORTANT RULES:
 2. No markdown
 3. No explanation
 4. Questions must feel realistic
-5. Include mixed question types:
+5. Use EXACT distribution:
 
-   * Technical
-   * Behavioral
-   * Coding
+- 2 Technical questions
+- 2 Coding questions
+- 1 Behavioral question
+
+QUESTION RULES:
+
+Technical:
+- Ask theory/concept questions
+
+Behavioral:
+- Ask teamwork/problem solving questions
+
+Coding:
+- Ask real DSA/problem-solving questions
+- MUST include coding object
+
+IMPORTANT:
+Coding questions MUST include:
+- starterCode
+- constraints
+- examples
+- testCases
 
 RESPONSE FORMAT:
 
 [
-{
-"question": "Explain React useEffect lifecycle.",
+  {
+    "question": "Explain React useEffect lifecycle.",
 
-"type": "Technical",
+    "type": "Technical",
 
-"difficulty": "Medium",
+    "difficulty": "Medium",
 
-"technologies": ["React"],
+    "technologies": ["React"],
 
-"hints": [
-  "Discuss dependency array",
-  "Mention cleanup function"
-],
+    "hints": [
+      "Discuss dependency array",
+      "Mention cleanup function"
+    ],
 
-"expectedAnswer": "Candidate should explain lifecycle behavior and dependency tracking."
+    "expectedAnswer":
+      "Candidate should explain lifecycle behavior."
+  },
 
-}
+  {
+    "question":
+      "Write a function to find two numbers that add up to target.",
+
+    "type": "Coding",
+
+    "difficulty": "Medium",
+
+    "technologies": ["JavaScript"],
+
+    "hints": [
+      "Use hashmap",
+      "Optimize lookup"
+    ],
+
+    "expectedAnswer":
+      "Use hashmap for O(n) complexity.",
+
+    "coding": {
+      "language": "javascript",
+
+      "starterCode":
+"function twoSum(nums, target) {\\n\\n}",
+
+      "constraints": [
+        "2 <= nums.length <= 1000",
+        "-10^9 <= nums[i] <= 10^9"
+      ],
+
+      "examples": [
+        {
+          "input": "[2,7,11,15], 9",
+          "output": "[0,1]",
+          "explanation":
+            "nums[0] + nums[1] = 9"
+        }
+      ],
+
+      "testCases": [
+        {
+          "input": "[2,7,11,15], 9",
+          "output": "[0,1]"
+        },
+        {
+          "input": "[3,2,4], 6",
+          "output": "[1,2]"
+        }
+      ]
+    }
+  }
 ]
 
-QUESTION TYPE RULES:
+ALLOWED TYPES ONLY:
+- Technical
+- Coding
+- Behavioral
 
-* Technical → theory/concepts
-* Behavioral → teamwork/problem solving
-* Coding → algorithm/problem solving
-
-DIFFICULTY RULES:
-
-* Easy
-* Medium
-* Hard
-
-TECH RULES:
-
-* technologies must match provided stack
-  `;
+IMPORTANT:
+Make sure response contains:
+- exactly 2 Technical
+- exactly 2 Coding
+- exactly 1 Behavioral
+`;
 
   try {
     const response = await client.chat.completions.create({
@@ -153,26 +218,179 @@ TECH RULES:
 
     // ---------------- AI RESPONSE ----------------
 
-    const content = response.choices[0].message.content;
+    const content =
+      response.choices[0].message.content;
 
     // ---------------- CLEANUP ----------------
 
     const cleanedContent = content
-      .replace(/json/g, "")
-      .replace(/`/g, "")
+      .replace(/```json/g, "")
+      .replace(/```/g, "")
       .trim();
-    
+
     // ---------------- EXTRACT JSON ----------------
 
-    const match = cleanedContent.match(/\[[\s\S]*\]/);
+    const match =
+      cleanedContent.match(/\[[\s\S]*\]/);
 
     if (!match) {
-      throw new Error("Invalid AI response format");
+      throw new Error(
+        "Invalid AI response format"
+      );
     }
 
-    return JSON.parse(match[0]);
+    const parsedQuestions = JSON.parse(match[0]);
+
+// ---------------- FORCE VALID TYPES ----------------
+
+const technicalQuestions = [];
+const codingQuestions = [];
+const behavioralQuestions = [];
+
+// Separate by type
+
+parsedQuestions.forEach((q) => {
+
+  const type =
+    q.type?.toLowerCase();
+
+  if (type === "technical") {
+    technicalQuestions.push({
+      ...q,
+      type: "Technical",
+    });
+  }
+
+  else if (type === "coding") {
+    codingQuestions.push({
+      ...q,
+      type: "Coding",
+    });
+  }
+
+  else if (type === "behavioral") {
+    behavioralQuestions.push({
+      ...q,
+      type: "Behavioral",
+    });
+  }
+});
+
+// ---------------- AUTO FILL MISSING TYPES ----------------
+
+// Ensure 2 technical
+
+while (technicalQuestions.length < 2) {
+  technicalQuestions.push({
+    question:
+      "Explain JavaScript closures.",
+
+    type: "Technical",
+
+    difficulty: "Medium",
+
+    technologies: ["JavaScript"],
+
+    hints: [
+      "Lexical scope",
+    ],
+
+    expectedAnswer:
+      "Closures allow inner functions to access outer scope.",
+  });
+}
+
+// Ensure 2 coding
+
+while (codingQuestions.length < 2) {
+  codingQuestions.push({
+    question:
+      "Write a function to reverse an array.",
+
+    type: "Coding",
+
+    difficulty: "Easy",
+
+    technologies: ["JavaScript"],
+
+    hints: [
+      "Use loop or reverse()",
+    ],
+
+    expectedAnswer:
+      "Reverse array efficiently.",
+
+    coding: {
+      language: "javascript",
+
+      starterCode:
+`function reverseArray(arr) {
+
+}`,
+
+      constraints: [
+        "1 <= arr.length <= 1000",
+      ],
+
+      examples: [
+        {
+          input: "[1,2,3]",
+          output: "[3,2,1]",
+          explanation:
+            "Reverse array order.",
+        },
+      ],
+
+      testCases: [
+        {
+          input: "[1,2,3]",
+          output: "[3,2,1]",
+        },
+      ],
+    },
+  });
+}
+
+// Ensure 1 behavioral
+
+while (behavioralQuestions.length < 1) {
+  behavioralQuestions.push({
+    question:
+      "Tell me about a difficult project challenge you solved.",
+
+    type: "Behavioral",
+
+    difficulty: "Medium",
+
+    technologies: [],
+
+    hints: [
+      "Use STAR method",
+    ],
+
+    expectedAnswer:
+      "Candidate should explain challenge, action, and result.",
+  });
+}
+
+// ---------------- FINAL STRUCTURE ----------------
+
+const finalQuestions = [
+  ...technicalQuestions.slice(0, 2),
+
+  ...codingQuestions.slice(0, 2),
+
+  ...behavioralQuestions.slice(0, 1),
+];
+
+return finalQuestions;
+
   } catch (error) {
-    console.log("Question Generation Error:", error.message);
+
+    console.log(
+      "Question Generation Error:",
+      error.message
+    );
 
     return [];
   }

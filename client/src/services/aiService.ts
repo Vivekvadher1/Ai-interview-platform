@@ -8,7 +8,7 @@ export const generateQuestions = async (
 ): Promise<Question[]> => {
 
     const response = await api.post<Question[]>(
-        "/ai/generate",
+        "/questions/generate",
         {
             interviewId
         }

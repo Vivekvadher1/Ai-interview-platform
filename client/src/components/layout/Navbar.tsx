@@ -43,7 +43,7 @@ const Navbar = () => {
             )}
             
             <div
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/dashboard")}
               className="hidden md:block text-xl font-black tracking-tight bg-gradient-to-r from-violet-400 via-fuchsia-400 to-purple-400 bg-clip-text text-transparent cursor-pointer hover:opacity-90 transition-opacity"
             >
               AI Interview
@@ -53,7 +53,7 @@ const Navbar = () => {
           {/* MOBILE CENTER LOGO (Perfect center alignment via absolute layout position) */}
           <div className="md:hidden absolute inset-0 flex items-center justify-center pointer-events-none">
             <div
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/dashboard")}
               className="text-lg font-black tracking-tight bg-gradient-to-r from-violet-400 via-fuchsia-400 to-purple-400 bg-clip-text text-transparent pointer-events-auto cursor-pointer"
             >
               AI Interview

@@ -6,6 +6,7 @@ import { getInterviews } from "../../services/interviewService";
 import InterviewCard from "../../components/interview/InterviewCard";
 import Button from "../../components/ui/Button";
 import DashboardStat from "../../components/ui/DashboardStat";
+import { getAnalyticsOverview } from "../../services/analyticsService";
 
 interface Interview {
   _id: string;
@@ -16,20 +17,42 @@ interface Interview {
   createdAt: string;
 }
 
+interface AnalyticsStats {
+  totalInterviews: number;
+  totalQuestions: number;
+  averageScore: number;
+  bestScore: number;
+}
+
 function Dashboard() {
   const [interviews, setInterviews] = useState<Interview[]>([]);
+  const [stats, setStats] = useState<AnalyticsStats>({
+    totalInterviews: 0,
+    totalQuestions: 0,
+    averageScore: 0,
+    bestScore: 0,
+  });
+  const [loadingStats, setLoadingStats] = useState<boolean>(true);
+
   const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchInterviews = async () => {
+    const fetchDashboardData = async () => {
       try {
-        const data = await getInterviews();
-        setInterviews(data);
+        const [interviewsData, analyticsData] = await Promise.all([
+          getInterviews(),
+          getAnalyticsOverview()
+        ]);
+        setInterviews(interviewsData);
+        setStats(analyticsData);
+
       } catch (error) {
         console.log(error);
+      } finally {
+        setLoadingStats(false);
       }
     };
-    fetchInterviews();
+    fetchDashboardData();
   }, []);
 
   return (
@@ -76,15 +99,20 @@ function Dashboard() {
       >
         <DashboardStat
           title="Total Interviews"
-          value={interviews.length.toString()}
+          // value={interviews.length.toString()}
+          value={loadingStats ? "..." : stats.totalInterviews.toString()}
           icon="🎤"
         />
         <DashboardStat
           title="Questions Generated"
-          value={`${interviews.length * 5}+`}
+          // value={`${interviews.length * 5}+`}
+          value={loadingStats ? "..." : `${stats.totalQuestions}`}
           icon="🤖"
         />
-        <DashboardStat title="Success Rate" value="92%" icon="🚀" />
+        <DashboardStat
+          title="Average Score"
+          value={loadingStats ? "..." : `${stats.averageScore}%`}
+          icon="🚀" />
       </motion.div>
 
       {/* QUICK BANNER */}

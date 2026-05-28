@@ -2,7 +2,6 @@ import {
   LuChartBar,
   LuLayoutDashboard,
   LuMessageSquare,
-  LuFileCode2,
   LuSettings2,
 } from "react-icons/lu";
 import { NavLink } from "react-router-dom";
@@ -43,11 +42,11 @@ const Sidebar = () => {
           to="/interview"
         />
 
-        <SidebarItem
+        {/* <SidebarItem
           icon={<LuFileCode2 size={18} />}
-          label="Coding Round"
-          to="/coding"
-        />
+          label="Coding Workspace"
+          to="/coding/id"
+        /> */}
 
         <SidebarItem
           icon={<LuChartBar size={18} />}
@@ -84,19 +83,18 @@ const SidebarItem = ({ icon, label, to }: SidebarItemProps) => {
           rounded-xl
           transition-all duration-200
           text-sm font-medium
-          ${
-            isActive
-              ? `
+          ${isActive
+          ? `
                 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/5
                 text-white
                 shadow-[inset_0_1px_1px_rgba(255,255,255,0.05)]
               `
-              : `
+          : `
                 text-slate-400
                 hover:bg-white/[0.03]
                 hover:text-slate-200
               `
-          }
+        }
         `
       }
     >
@@ -106,7 +104,7 @@ const SidebarItem = ({ icon, label, to }: SidebarItemProps) => {
           {isActive && (
             <div className="absolute left-0 w-1 h-5 bg-gradient-to-b from-violet-500 to-fuchsia-500 rounded-r-full shadow-[0_0_10px_rgba(139,92,246,0.5)]" />
           )}
-          
+
           {/* ICON SECTION */}
           <div
             className={`

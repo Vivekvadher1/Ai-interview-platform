@@ -83,15 +83,27 @@ const generateInterviewQuestions = asyncHandler(async (req, res) => {
 
     // ---------------- Save Question -------------
     const savedQuestion = await Promise.all(
+
         generatedQuestions.map(async (item, index) => {
+
             return await Question.create({
                 interview: interviewId,
                 question: item.question,
-                type: item.type || "Technical",
-                difficulty: item.difficulty || "Medium",
+
+                type:
+                    item.type?.charAt(0).toUpperCase() +
+                    item.type?.slice(1).toLowerCase() ||
+                    "Technical",
+
+                difficulty:
+                    item.difficulty?.charAt(0).toUpperCase() +
+                    item.difficulty?.slice(1).toLowerCase() ||
+                    "Medium",
+
                 technologies: item.technologies || [],
                 hints: item.hints || [],
                 expectedAnswer: item.expectedAnswer || "",
+                coding: item.coding || {},
                 order: index + 1,
             });
         }),

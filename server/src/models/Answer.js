@@ -17,7 +17,7 @@ const answerSchema =
 
       answer: {
         type: String,
-        required: true,
+        default: "",
       },
 
       feedback: {
@@ -63,6 +63,27 @@ const answerSchema =
       recommendation: {
         type: String,
         default: "",
+      },
+      codingAnswer: {
+        code: {
+          type: String,
+          default: "",
+        },
+
+        language: {
+          type: String,
+          default: "",
+        },
+
+        output: {
+          type: String,
+          default: "",
+        },
+
+        passedTestCases: {
+          type: Number,
+          default: 0,
+        },
       },
 
     },

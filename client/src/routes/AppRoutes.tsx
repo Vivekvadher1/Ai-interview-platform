@@ -21,7 +21,9 @@ import Settings from "../pages/settings/Settings";
 import Coding from "../pages/coding/CodingWorkspace";
 
 import ProtectedRoute from "./ProtectedRoute";
+
 import InterviewSession from "../pages/interview/InterviewSession";
+
 import InterviewResult from "../pages/interview/InterviewResult";
 
 const AppRoutes = () => {
@@ -58,6 +60,8 @@ const AppRoutes = () => {
           <Route path="/analytics" element={<Analytics />} />
 
           <Route path="/coding" element={<Coding />} />
+
+          <Route path="/coding/:id" element={<Coding />} />
 
           <Route path="/settings" element={<Settings />} />
 
