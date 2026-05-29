@@ -8,7 +8,7 @@ import {
   LuArrowRight,
 } from "react-icons/lu";
 
-import { createInterview, generateInterviewQuestions } from "../../services/interviewService";
+import { createInterview} from "../../services/interviewService";
 
 import Button from "../../components/ui/Button";
 
@@ -72,9 +72,9 @@ const CreateInterview = () => {
         technologies: techArray,
       });
 
-      await generateInterviewQuestions(
-        interview._id
-      );
+      // await generateInterviewQuestions(
+      //   interview._id
+      // );
 
       showSuccessToast("Interview created successfully 🚀");
 

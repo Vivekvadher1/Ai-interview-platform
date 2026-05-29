@@ -64,7 +64,6 @@ const AppRoutes = () => {
           <Route path="/coding/:id" element={<Coding />} />
 
           <Route path="/settings" element={<Settings />} />
-
         </Route>
       </Routes>
     </BrowserRouter>
