@@ -14,6 +14,8 @@ const questionRoutes = require("./src/routes/questionRoutes");
 const codeExecutionRoutes = require("./src/routes/codeExecutionRoutes");
 const codingRoutes = require("./src/routes/codingRoutes");
 
+const adminRoutes = require("./src/routes/adminRoutes");
+
 const { errorHandler, notFound } = require("./src/middleware/errorMiddleware");
 
 const app = express();
@@ -29,6 +31,8 @@ app.use(
     extended: true,
   }),
 );
+
+app.use("/api/admin", adminRoutes);
 
 app.use("/api/auth", authRoutes);
 

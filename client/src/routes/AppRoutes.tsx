@@ -3,28 +3,23 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import DashboardLayout from "../components/layout/DashboardLayout";
 
 import Login from "../pages/auth/Login";
-
 import Register from "../pages/auth/Register";
-
 import Home from "../pages/home/Home";
-
 import Dashboard from "../pages/dashboard/Dashboard";
-
 import Interview from "../pages/interview/CreateInterview";
-
 import InterviewDetails from "../pages/interview/InterviewDetails";
-
 import Analytics from "../pages/analytics/Analytics";
-
 import Settings from "../pages/settings/Settings";
-
 import Coding from "../pages/coding/CodingWorkspace";
-
 import ProtectedRoute from "./ProtectedRoute";
-
 import InterviewSession from "../pages/interview/InterviewSession";
-
 import InterviewResult from "../pages/interview/InterviewResult";
+
+import AdminDashboard from "../pages/admin/AdminDashboard";
+import { AdminRouteGuard } from "./AdminRouteGuard";
+import NotFound from "../pages/errors/NotFound";
+import Forbidden from "../pages/errors/Forbidden";
+
 
 const AppRoutes = () => {
   return (
@@ -64,6 +59,17 @@ const AppRoutes = () => {
           <Route path="/coding/:id" element={<Coding />} />
 
           <Route path="/settings" element={<Settings />} />
+
+          <Route element={<AdminRouteGuard />}>
+            <Route path="/admin/overview" element={<AdminDashboard tab="overview" />} />
+            <Route path="/admin/queue" element={<AdminDashboard tab="queue" />} />
+          </Route>
+
+          // ---------------- Fallback Route ----------------
+
+          <Route path="*" element={<NotFound />} />
+
+          <Route path="/forbidden" element={<Forbidden />} />
         </Route>
       </Routes>
     </BrowserRouter>
