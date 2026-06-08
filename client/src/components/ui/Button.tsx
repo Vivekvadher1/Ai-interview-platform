@@ -49,7 +49,7 @@ const Button = ({
     >
       <div className={styles.glowOverlay} />
       <span className="relative z-10 tracking-tight">
-        {loading ? "Processing vector..." : label}
+        {loading ? "Processing Login..." : label}
       </span>
     </button>
   );

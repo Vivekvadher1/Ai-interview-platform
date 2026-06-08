@@ -24,7 +24,7 @@ const ConsolePanel = ({ output }: Props) => {
       <div className="flex-1 p-3 sm:p-4 overflow-y-auto font-mono bg-[#070a0f]/60 selection:bg-violet-500/30">
         {output ? (
           <pre className="text-xs sm:text-sm text-emerald-400 whitespace-pre-wrap break-all leading-relaxed font-mono">
-            <span className="text-slate-600 mr-2 select-none">$</span>
+            
             {output}
           </pre>
         ) : (

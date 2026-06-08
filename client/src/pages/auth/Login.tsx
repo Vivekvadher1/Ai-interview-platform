@@ -1,36 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { loginUser } from "../../services/authService";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import Button from "../../components/ui/Button";
 
-// Clean design icon imports
 import { LuMail, LuLock, LuEye, LuEyeOff, LuSparkles } from "react-icons/lu";
-
-const styles = {
-  // Rich midnight slate background layer for high contrast text readability
-  container: "min-h-screen w-full flex items-center justify-center relative overflow-hidden bg-[#0d121f] text-slate-100 p-4 select-none",
-
-  // High-intensity electric atmospheric gradient glows
-  glowTop: "absolute top-[-10%] left-[-10%] w-[550px] h-[550px] bg-indigo-600/20 blur-[120px] rounded-full pointer-events-none",
-  glowBottom: "absolute bottom-[-10%] right-[-10%] w-[550px] h-[550px] bg-cyan-500/15 blur-[120px] rounded-full pointer-events-none",
-
-  // High-contrast, deeply anchored card container
-  card: "relative z-10 w-full max-w-md p-8 rounded-3xl border border-slate-800 bg-[#131926] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] overflow-hidden",
-  cardInternalGlow: "absolute -top-20 -right-20 w-48 h-48 bg-cyan-500/10 blur-3xl rounded-full pointer-events-none",
-
-  // Typography & Header Badges
-  badge: "inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-bold tracking-wider uppercase mb-4",
-  heading: "text-3xl font-black tracking-tight text-white sm:text-4xl",
-  subheading: "text-sm text-slate-400 mt-2 mb-8 font-medium",
-
-  // Ultra-visible High-Contrast Inputs
-  inputWrapper: "relative flex items-center w-full",
-  inputIcon: "absolute left-4 text-slate-400 text-lg transition-colors group-focus-within:text-cyan-400",
-  inputField: "w-full pl-11 pr-12 py-4 rounded-xl bg-[#090d16] border border-slate-700 outline-none text-white font-medium placeholder:text-slate-500 focus:border-cyan-400 focus:ring-4 focus:ring-cyan-400/10 transition-all duration-200 shadow-inner",
-  passwordToggle: "absolute right-4 text-slate-400 hover:text-cyan-400 transition-colors text-lg"
-};
+import { loginStyles } from "../../styles/AuthStyles";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -51,18 +27,11 @@ const Login = () => {
     try {
       setLoading(true);
       const data = await loginUser(email, password);
-
-      // Save data into Auth state
       login(data.token, data.user);
-
-      // SUCCESS TOAST NOTIFICATION
       showSuccessToast("Welcome back! Login Successful 🚀");
-
       navigate("/dashboard");
     } catch (error) {
       console.error(error);
-
-      // ERROR TOAST NOTIFICATION
       showErrorToast("Invalid credentials. Please try again.");
     } finally {
       setLoading(false);
@@ -70,59 +39,58 @@ const Login = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={loginStyles.container}>
       {/* High Visibility Gradient Underlays */}
-      <div className={styles.glowTop} />
-      <div className={styles.glowBottom} />
+      <div className={loginStyles.glowTop} />
+      <div className={loginStyles.glowBottom} />
 
       {/* LOGIN CARD */}
-      <main className={styles.card}>
-        <div className={styles.cardInternalGlow} />
+      <main className={loginStyles.card}>
+        <div className={loginStyles.cardInternalGlow} />
 
         {/* HEADER */}
-        <div className="flex flex-col items-center text-center relative z-10">
-          <div className={styles.badge}>
+        <div className="flex flex-col items-center text-center relative z-10 mb-8">
+          <div className={loginStyles.badge}>
             <LuSparkles className="text-cyan-400 animate-pulse" />
             <span>AI Interview Suite</span>
           </div>
-          <h1 className={styles.heading}>Welcome Back</h1>
-          <p className={styles.subheading}>Sign in to enter your workspace</p>
+          <h1 className={loginStyles.heading}>Welcome Back</h1>
+          <p className={loginStyles.subheading}>Sign in to enter your workspace</p>
         </div>
 
         {/* INPUT FORM */}
         <form className="space-y-5 relative z-10" onSubmit={handleLogin}>
-
           {/* EMAIL */}
           <div className="group space-y-2">
-            <div className={styles.inputWrapper}>
-              <LuMail className={styles.inputIcon} />
+            <div className={loginStyles.inputWrapper}>
+              <LuMail className={loginStyles.inputIcon} />
               <input
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 type="email"
                 placeholder="Email address"
-                className={styles.inputField}
+                className={loginStyles.inputField}
               />
             </div>
           </div>
 
           {/* PASSWORD */}
           <div className="group space-y-2">
-            <div className={styles.inputWrapper}>
-              <LuLock className={styles.inputIcon} />
+            <div className={loginStyles.inputWrapper}>
+              <LuLock className={loginStyles.inputIcon} />
               <input
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
-                className={styles.inputField}
+                className={loginStyles.inputField}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                className={styles.passwordToggle}
+                className={loginStyles.passwordToggle}
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <LuEyeOff /> : <LuEye />}
@@ -131,7 +99,7 @@ const Login = () => {
           </div>
 
           {/* ELECTRIC CYAN-VIOLET INTERACTIVE GRADIENT BUTTON */}
-          <div className="pt-3">
+          <div className="pt-2">
             <Button
               type="submit"
               disabled={loading}
@@ -141,6 +109,19 @@ const Login = () => {
             />
           </div>
         </form>
+
+        {/* RE-ALIGNED REGISTRATION LINK ROW */}
+        <div className="text-center text-xs mt-6 relative z-10">
+          <p className="text-slate-400 font-medium tracking-wide">
+            Don't have an account?{" "}
+            <Link 
+              to="/register" 
+              className="text-cyan-400 hover:text-cyan-300 font-bold transition-colors ml-1 hover:underline underline-offset-4"
+            >
+              Register
+            </Link>
+          </p>
+        </div>
 
         {/* FOOTER PRIVACY ACCENTS */}
         <footer className="text-center mt-8 relative z-10">

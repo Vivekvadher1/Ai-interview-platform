@@ -5,6 +5,8 @@ export interface AuthUser {
 
   email: string;
 
+  role: string;
+
 }
 
 export interface AuthResponse {

@@ -1,4 +1,4 @@
-import type { InterviewSessionListItem } from "../../services/adminService"
+import type { InterviewSessionListItem } from "../../types/admin";
 
 type Props = {
     sessions: InterviewSessionListItem[];

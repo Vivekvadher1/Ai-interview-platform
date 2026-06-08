@@ -5,60 +5,52 @@ const asyncHandler = require("../utils/asyncHandler");
 
 // ---------------- Get Coding Question -------------------
 const getCodingQuestion = asyncHandler(async (req, res) => {
-    const question = await Question.findById(req.params.id);
+  const question = await Question.findById(req.params.id);
 
-    if (!question) {
-        res.status(404);
+  if (!question) {
+    res.status(404);
 
-        throw new Error("Question not found");
-    }
-    res.json(question);
+    throw new Error("Question not found");
+  }
+  res.json(question);
 });
-
 
 // ---------------- Submit Answer ------------------
 const submitCodingAnswer = asyncHandler(async (req, res) => {
-    const {
-        interviewId,
-        questionId,
-        code,
-        language,
-        output
-    } = req.body;
+  const { interviewId, questionId, code, language, output } = req.body;
 
+  if (!interviewId || !questionId || !code) {
+    res.status(400);
 
-    if (
-        !interviewId ||
-        !questionId ||
-        !code
-    ) {
-        res.status(400);
+    throw new Error("Missing required fields");
+  }
 
-        throw new Error("Missing required fields");
-    }
+  if (!code.trim()) {
+    res.status(400);
+    throw new Error("Code cannot be empty");
+  }
 
+  const question = await Question.findById(questionId);
 
-    const question = await Question.findById(questionId);
+  if (!question) {
+    res.status(404);
 
-    if (!question) {
-        res.status(404);
+    throw new Error("Question not found");
+  }
 
-        throw new Error("Question not found");
-    }
+  const answer = await Answer.create({
+    interview: interviewId,
+    question: questionId,
+    answer: code,
 
-    const answer = await Answer.create({
-        interview: interviewId,
-        question: questionId,
-        answer: code,
+    language,
 
-        language,
+    output,
 
-        output,
+    type: "Coding",
+  });
 
-        type: "Coding",
-    });
-
-    res.status(201).json(answer);
+  res.status(201).json(answer);
 });
 
 module.exports = { getCodingQuestion, submitCodingAnswer };

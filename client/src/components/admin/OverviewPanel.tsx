@@ -1,5 +1,5 @@
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
-import type { DashboardStats, PerformanceTimelineItem } from "../../services/adminService";
+import type { DashboardStats, PerformanceTimelineItem } from "../../types/admin";
 
 type Props = {
   stats: DashboardStats;
@@ -45,8 +45,8 @@ export const OverviewPanel = ({ stats, timeline }: Props) => {
               <Bar dataKey="averageScore" fill="url(#scoreGradient)" name="Score" radius={[4, 4, 0, 0]} />
               <defs>
                 <linearGradient id="scoreGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8}/>
-                  <stop offset="95%" stopColor="#d946ef" stopOpacity={0.1}/>
+                  <stop offset="5%" stopColor="#8b5cf6" stopOpacity={0.8} />
+                  <stop offset="95%" stopColor="#d946ef" stopOpacity={0.1} />
                 </linearGradient>
               </defs>
             </BarChart>

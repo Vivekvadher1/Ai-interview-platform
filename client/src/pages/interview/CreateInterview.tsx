@@ -8,44 +8,10 @@ import {
   LuArrowRight,
 } from "react-icons/lu";
 
-import { createInterview} from "../../services/interviewService";
-
+import { createInterview } from "../../services/interviewService";
 import Button from "../../components/ui/Button";
-
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
-
-const styles = {
-  // Completely unified container utilizing the layout's underlying background
-  container: "relative min-h-screen w-full text-slate-100 p-6 sm:p-10 lg:p-12 overflow-x-hidden select-none",
-
-  // Refined soft background accents that stretch across the entire layout fluidly
-  glowLeft: "absolute top-[5%] left-[10%] w-[500px] h-[500px] bg-violet-600/10 blur-[150px] rounded-full pointer-events-none",
-  glowRight: "absolute bottom-[15%] right-[5%] w-[600px] h-[600px] bg-fuchsia-500/8 blur-[160px] rounded-full pointer-events-none",
-
-  wrapper: "relative z-10 max-w-6xl mx-auto space-y-12",
-
-  // Header Elements
-  badge: "inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-violet-500/20 bg-violet-500/5 text-violet-300 text-xs sm:text-sm font-medium tracking-wide mb-3",
-  heading: "text-3xl sm:text-4xl md:text-5xl font-black tracking-tight leading-tight text-white",
-  description: "text-slate-400 mt-3 text-base sm:text-lg max-w-2xl leading-relaxed",
-
-  // Two-column layout that feels like one cohesive dashboard grid
-  mainGrid: "grid grid-cols-1 lg:grid-cols-[1fr_360px] gap-12 lg:gap-16 items-start pt-4",
-
-  // Clean, borderless transparent form container (removes the "separate card" feel)
-  formContainer: "relative space-y-8 z-10 w-full",
-
-  // Inputs & Labels
-  label: "flex items-center gap-2.5 mb-3 text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-400/90",
-  input: "w-full px-5 py-4 rounded-xl bg-white/[0.03] border border-white/[0.07] outline-none text-white placeholder:text-slate-600 focus:border-violet-500/70 focus:bg-white/[0.05] focus:ring-4 focus:ring-violet-500/5 transition-all duration-200 shadow-sm",
-
-  // Difficulty Selection Row
-  difficultyGrid: "grid grid-cols-3 gap-3",
-  difficultyBtn: (isActive: boolean) => `py-3.5 rounded-xl font-bold text-sm tracking-wide transition-all duration-200 border ${isActive
-    ? "bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white border-transparent shadow-lg shadow-violet-600/30 scale-[1.02]"
-    : "bg-white/[0.02] border-white/[0.06] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200 hover:border-white/[0.12]"
-    }`
-};
+import { CreateInterviewStyles } from "../../styles/InterviewStyles";
 
 const CreateInterview = () => {
   const [role, setRole] = useState("");
@@ -53,11 +19,27 @@ const CreateInterview = () => {
   const [difficulty, setDifficulty] = useState("Medium");
   const [technologies, setTechnologies] = useState("");
   const [loading, setLoading] = useState(false);
+  const [questionCount, setQuestionCount] = useState(10);
   const navigate = useNavigate();
 
   const handleCreateInterview = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
+      if (!role.trim()) {
+        showErrorToast("Please enter target role");
+        return;
+      }
+
+      if (!technologies.trim()) {
+        showErrorToast("Please enter technologies");
+        return;
+      }
+
+      if (experience === "") {
+        showErrorToast("Please enter experience");
+        return;
+      }
+
       setLoading(true);
 
       const techArray = technologies
@@ -70,16 +52,12 @@ const CreateInterview = () => {
         experience: Number(experience) || 0,
         difficulty,
         technologies: techArray,
+        questionCount,
       });
-
-      // await generateInterviewQuestions(
-      //   interview._id
-      // );
 
       showSuccessToast("Interview created successfully 🚀");
 
       navigate(`/interview/session/${interview._id}`);
-
     } catch (error) {
       console.error(error);
       showErrorToast("Failed to create interview");
@@ -89,78 +67,89 @@ const CreateInterview = () => {
   };
 
   return (
-    <div className={styles.container}>
+    <div className={CreateInterviewStyles.container}>
       {/* Background Soft Gradients that blend into your main frame */}
-      <div className={styles.glowLeft} />
-      <div className={styles.glowRight} />
+      <div className={CreateInterviewStyles.glowLeft} />
+      <div className={CreateInterviewStyles.glowRight} />
 
-      <div className={styles.wrapper}>
+      <div className={CreateInterviewStyles.wrapper}>
         {/* HEADER */}
         <header className="space-y-2">
-          <div className={styles.badge}>
+          <div className={CreateInterviewStyles.badge}>
             <LuSparkles className="text-violet-400" />
             <span>AI Playground v2.0</span>
           </div>
-          <h1 className={styles.heading}>
+          <h1 className={CreateInterviewStyles.heading}>
             Create Your{" "}
             <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
               Dream Interview
             </span>
           </h1>
-          <p className={styles.description}>
-            Configure your stack, specify your depth, and let our generative engine curate a tailored evaluation setup.
+          <p className={CreateInterviewStyles.description}>
+            Configure your stack, specify your depth, and let our generative
+            engine curate a tailored evaluation setup.
           </p>
         </header>
 
         {/* UNIFIED INTERFACE GRID */}
-        <div className={styles.mainGrid}>
+        <div className={CreateInterviewStyles.mainGrid}>
           {/* LEFT: INTEGRATED CONFIGURATION FORM */}
-          <form onSubmit={handleCreateInterview} className={styles.formContainer}>
-
+          <form
+            onSubmit={handleCreateInterview}
+            className={CreateInterviewStyles.formContainer}
+          >
             {/* Row Grid for Role and Experience */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div>
-                <label className={styles.label}>
-                  <LuBriefcase className="text-violet-400 text-base" /> Target Role
+                <label className={CreateInterviewStyles.label}>
+                  <LuBriefcase className="text-violet-400 text-base" />
+                  Target Role
                 </label>
                 <input
                   value={role}
                   onChange={(e) => setRole(e.target.value)}
                   required
                   type="text"
-                  placeholder="e.g. Frontend Engineer"
-                  className={styles.input}
+                  placeholder="Desired Role"
+                  className={CreateInterviewStyles.input}
                 />
               </div>
 
               <div>
-                <label className={styles.label}>
-                  <LuBrain className="text-fuchsia-400 text-base" /> Experience (Years)
+                <label className={CreateInterviewStyles.label}>
+                  <LuBrain className="text-fuchsia-400 text-base" />
+                  Experience (Years)
                 </label>
                 <input
                   value={experience}
-                  onChange={(e) => setExperience(e.target.value === "" ? "" : Number(e.target.value))}
+                  onChange={(e) =>
+                    setExperience(
+                      e.target.value === "" ? "" : Number(e.target.value),
+                    )
+                  }
                   required
                   type="number"
                   min={0}
                   placeholder="e.g. 3"
-                  className={styles.input}
+                  className={CreateInterviewStyles.input}
                 />
               </div>
             </div>
 
             {/* INTERVIEW DIFFICULTY */}
             <div>
-              <label className={styles.label}>
+              <label className={CreateInterviewStyles.label}>
                 Assessment Complexity
               </label>
-              <div className={styles.difficultyGrid}>
+              <div className={CreateInterviewStyles.difficultyGrid}>
                 {["Easy", "Medium", "Hard"].map((level) => (
                   <button
                     key={level}
                     type="button"
                     onClick={() => setDifficulty(level)}
-                    className={styles.difficultyBtn(difficulty === level)}
+                    className={CreateInterviewStyles.difficultyBtn(
+                      difficulty === level,
+                    )}
                   >
                     {level}
                   </button>
@@ -170,8 +159,9 @@ const CreateInterview = () => {
 
             {/* TECH STACK KEYWORDS */}
             <div>
-              <label className={styles.label}>
-                <LuCodesandbox className="text-pink-400 text-base" /> Core Technologies
+              <label className={CreateInterviewStyles.label}>
+                <LuCodesandbox className="text-pink-400 text-base" /> Core
+                Technologies
               </label>
               <input
                 value={technologies}
@@ -179,11 +169,34 @@ const CreateInterview = () => {
                 required
                 type="text"
                 placeholder="React, Next.js, TailwindCSS, TypeScript"
-                className={styles.input}
+                className={CreateInterviewStyles.input}
               />
               <p className="text-xs text-slate-500 mt-2.5 ml-1 italic">
                 Provide parameters separated via commas for optimal parsing.
               </p>
+            </div>
+
+            <div>
+              <label className={CreateInterviewStyles.label}>
+                Interview Length
+              </label>
+              <div className="grid grid-cols-3 gap-3">
+                {[5, 10, 15].map((count) => (
+                  <button
+                    key={count}
+                    type="button"
+                    onClick={() => setQuestionCount(count)}
+                    className={` rounded-xl py-3 text-sm font-semibold transition-all
+                        ${questionCount === count
+                        ? "bg-violet-600 text-white"
+                        : "bg-white/[0.03] text-slate-400"
+                      }
+                          `}
+                  >
+                    {count} Questions
+                  </button>
+                ))}
+              </div>
             </div>
 
             {/* ACTION SUBMIT BUTTON */}
@@ -193,7 +206,9 @@ const CreateInterview = () => {
                 disabled={loading}
                 label={
                   <span className="flex items-center justify-center gap-2">
-                    {loading ? "Constructing Workspace..." : "Generate Interview Simulation"}
+                    {loading
+                      ? "Constructing Workspace..."
+                      : "Generate Interview Simulation"}
                     <LuArrowRight className="text-lg" />
                   </span>
                 }

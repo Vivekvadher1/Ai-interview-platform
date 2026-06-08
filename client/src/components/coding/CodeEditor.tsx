@@ -24,6 +24,10 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
     return () => window.removeEventListener("resize", checkViewportSize);
   }, []);
 
+  const savedTheme = localStorage.getItem("editorTheme") || "vs-dark";
+  const savedFontSize = Number(localStorage.getItem("fontSize")) || 14;
+  const savedTabSize = Number(localStorage.getItem("tabSize")) || 2;
+
   return (
     <div className="w-full h-full relative overflow-hidden bg-[#1e1e1e]">
       <Editor
@@ -31,10 +35,11 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
         width="100%"
         language={language}
         value={code}
-        theme="vs-dark"
+        theme={savedTheme}
         onChange={(value) => onChange(value || "")}
         options={{
-          fontSize: isMobile ? 13 : 15,
+          tabSize: savedTabSize,
+          fontSize: isMobile ? 13 : savedFontSize,
           lineHeight: isMobile ? 20 : 24,
           minimap: {
             enabled: false, // Keeps mobile viewports spacious and un-cluttered
@@ -47,7 +52,7 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
             bottom: isMobile ? 12 : 18,
           },
           // CRITICAL FOR RESPONSIVENESS: Forces Monaco to redrawn canvas when parent grid container resizes
-          automaticLayout: true, 
+          automaticLayout: true,
           wordWrap: "on", // Prevents users from having to scroll horizontally on small touch screens
           wrappingIndent: "indent",
           scrollbar: {

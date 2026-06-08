@@ -6,6 +6,7 @@ import type { Question } from "../../types/question";
 import Button from "../../components/ui/Button";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import { generateQuestions } from "../../services/aiService";
+import { DetailsStyles } from "../../styles/InterviewStyles";
 
 interface Interview {
   _id: string;
@@ -15,31 +16,6 @@ interface Interview {
   technologies: string[];
   createdAt: string;
 }
-
-// Reusable Tailwind Styling Sheets for clean templates and quick changes
-const styles = {
-  container: "relative min-h-screen bg-[#040815] text-slate-100 pb-16 overflow-x-hidden select-none",
-  globalGlowLeft: "absolute top-0 left-[-10%] w-[500px] h-[500px] rounded-full bg-fuchsia-500/5 blur-[130px] opacity-60 pointer-events-none",
-  globalGlowRight: "absolute bottom-10 right-[-10%] w-[600px] h-[600px] rounded-full bg-violet-600/5 blur-[150px] opacity-60 pointer-events-none",
-  contentBounds: "relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 space-y-12",
-  
-  // Hero Section Panels
-  heroCard: "relative overflow-hidden rounded-[32px] sm:rounded-[40px] border border-white/[0.06] bg-gradient-to-br from-slate-900/80 via-[#0a122c]/90 to-[#050b1a] backdrop-blur-2xl p-6 sm:p-10 lg:p-12 shadow-[0_30px_70px_rgba(0,0,0,0.6)]",
-  heroMeshGlow: "absolute top-[-100px] right-[-50px] w-[350px] h-[350px] rounded-full bg-gradient-to-br from-violet-500/10 to-fuchsia-500/25 blur-[100px] pointer-events-none",
-  pillBadge: "inline-flex items-center gap-2 px-4 py-2 rounded-full border border-violet-500/20 bg-violet-500/10 text-violet-300 text-xs sm:text-sm font-semibold backdrop-blur-md shadow-lg shadow-violet-500/5 animate-pulse",
-  
-  // Interactive Pill Tags
-  techTag: "group relative overflow-hidden px-4 py-2.5 rounded-xl border border-white/10 bg-white/[0.03] backdrop-blur-md text-sm font-medium text-slate-300 hover:text-white hover:border-violet-500/40 hover:-translate-y-0.5 transition-all duration-300",
-  techTagGlow: "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-r from-violet-500/10 to-fuchsia-500/10",
-  
-  // Section Blocks
-  sectionTitle: "text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white",
-  sectionDesc: "text-sm sm:text-base text-slate-400 mt-2 font-medium max-w-xl",
-  
-  // Interactive Lists & Question Items
-  questionCard: "group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-white/[0.05] bg-[#090f24]/80 backdrop-blur-xl p-5 sm:p-7 flex flex-col sm:flex-row items-start gap-4 sm:gap-6 transition-all duration-500 hover:border-violet-500/30 hover:-translate-y-1 hover:shadow-[0_20px_50px_rgba(139,92,246,0.12)]",
-  questionIndexBox: "w-11 h-11 sm:w-14 sm:h-14 shrink-0 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-pink-500 flex items-center justify-center text-base sm:text-lg font-black text-white shadow-lg shadow-violet-500/20"
-};
 
 const InterviewDetails = () => {
   const { id } = useParams();
@@ -95,21 +71,21 @@ const InterviewDetails = () => {
   }
 
   return (
-    <div className={styles.container}>
-      <div className={styles.globalGlowLeft} />
-      <div className={styles.globalGlowRight} />
+    <div className={DetailsStyles.container}>
+      <div className={DetailsStyles.globalGlowLeft} />
+      <div className={DetailsStyles.globalGlowRight} />
 
-      <div className={styles.contentBounds}>
+      <div className={DetailsStyles.contentBounds}>
         
         {/* HERO HEADER REGION */}
-        <div className={styles.heroCard}>
-          <div className={styles.heroMeshGlow} />
+        <div className={DetailsStyles.heroCard}>
+          <div className={DetailsStyles.heroMeshGlow} />
 
           <div className="grid grid-cols-1 xl:grid-cols-[1fr_320px] gap-8 xl:gap-12 relative z-10">
             {/* Core Assessment Content */}
             <div className="flex flex-col justify-between">
               <div>
-                <div className={styles.pillBadge}>
+                <div className={DetailsStyles.pillBadge}>
                   <LuSparkles />
                   <span>AI Interactive Assessment</span>
                 </div>
@@ -130,8 +106,8 @@ const InterviewDetails = () => {
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   {interview.technologies.map((tech) => (
-                    <div key={tech} className={styles.techTag}>
-                      <div className={styles.techTagGlow} />
+                    <div key={tech} className={DetailsStyles.techTag}>
+                      <div className={DetailsStyles.techTagGlow} />
                       <span className="relative z-10">{tech}</span>
                     </div>
                   ))}
@@ -152,8 +128,8 @@ const InterviewDetails = () => {
         <div className="space-y-6">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-5 border-b border-white/[0.04] pb-6">
             <div>
-              <h2 className={styles.sectionTitle}>AI Evaluation Parameters</h2>
-              <p className={styles.sectionDesc}>Intelligent scenarios curated dynamically for your position parameters.</p>
+              <h2 className={DetailsStyles.sectionTitle}>AI Evaluation Parameters</h2>
+              <p className={DetailsStyles.sectionDesc}>Intelligent scenarios curated dynamically for your position parameters.</p>
             </div>
 
             {/* Action Triggers */}
@@ -197,10 +173,10 @@ const InterviewDetails = () => {
           {/* GENERATED QUESTIONS COMPILER MATRIX */}
           <div className="grid grid-cols-1 gap-4">
             {questions.map((question, index) => (
-              <div key={question._id} className={styles.questionCard}>
+              <div key={question._id} className={DetailsStyles.questionCard}>
                 <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-violet-500/5 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
                 
-                <div className={styles.questionIndexBox}>
+                <div className={DetailsStyles.questionIndexBox}>
                   {String(index + 1).padStart(2, "0")}
                 </div>
 

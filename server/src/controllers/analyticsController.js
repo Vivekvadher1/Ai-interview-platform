@@ -7,97 +7,97 @@ const asyncHandler = require("../utils/asyncHandler");
 // ---------------- GET ANALYTICS OVERVIEW ----------------
 
 const getAnalyticsOverview = asyncHandler(async (req, res) => {
-    // ---------- FIND USER INTERVIEWS ----------
+  // ---------- FIND USER INTERVIEWS ----------
 
-    const interviews = await Interview.find({
-        user: req.user._id,
-    });
+  const interviews = await Interview.find({
+    user: req.user._id,
+  });
 
-    // ---------- INTERVIEW IDS ----------
+  // ---------- INTERVIEW IDS ----------
 
-    const interviewIds = interviews.map((item) => item._id);
+  const interviewIds = interviews.map((item) => item._id);
 
-    // ---------- FIND ANSWERS ----------
+  // ---------- FIND ANSWERS ----------
 
-    const answers = await Answer.find({
-        interview: {
-            $in: interviewIds,
-        },
-    });
+  const answers = await Answer.find({
+    interview: {
+      $in: interviewIds,
+    },
+  });
 
-    // ---------- TOTALS ----------
+  // ---------- TOTALS ----------
 
-    const totalInterviews = interviews.length;
+  const totalInterviews = interviews.length;
 
-    const totalQuestions = answers.length;
+  const totalQuestions = answers.length;
 
-    // ---------- SCORE CALCULATION ----------
+  // ---------- SCORE CALCULATION ----------
 
-    const totalScore = answers.reduce((acc, item) => acc + item.score, 0);
+  const totalScore = answers.reduce((acc, item) => acc + item.score, 0);
 
-    const averageScore = totalQuestions > 0 ? totalScore / totalQuestions : 0;
+  const averageScore = totalQuestions > 0 ? totalScore / totalQuestions : 0;
 
-    // ---------- BEST SCORE ----------
+  // ---------- BEST SCORE ----------
 
-    const bestScore =
-        answers.length > 0 ? Math.max(...answers.map((item) => item.score)) : 0;
+  const bestScore =
+    answers.length > 0 ? Math.max(...answers.map((item) => item.score)) : 0;
 
-    // ---------- RESPONSE ----------
+  // ---------- RESPONSE ----------
 
-    res.json({
-        totalInterviews,
+  res.json({
+    totalInterviews,
 
-        totalQuestions,
+    totalQuestions,
 
-        averageScore: Number(averageScore.toFixed(1)),
+    averageScore: Number(averageScore.toFixed(1)),
 
-        bestScore,
-    });
+    bestScore,
+  });
 });
 
 // ---------------- PERFORMANCE CHART ----------------
 
 const getPerformanceChart = asyncHandler(async (req, res) => {
-    // ---------- USER INTERVIEWS ----------
+  // ---------- USER INTERVIEWS ----------
 
-    const interviews = await Interview.find({
-        user: req.user._id,
-    }).sort({
-        createdAt: 1,
+  const interviews = await Interview.find({
+    user: req.user._id,
+  }).sort({
+    createdAt: 1,
+  });
+
+  // ---------- BUILD CHART DATA ----------
+
+  const chartData = [];
+
+  for (const interview of interviews) {
+    // ---------- ANSWERS ----------
+
+    const answers = await Answer.find({
+      interview: interview._id,
     });
 
-    // ---------- BUILD CHART DATA ----------
+    // ---------- TOTAL SCORE ----------
 
-    const chartData = [];
+    const totalScore = answers.reduce((acc, item) => acc + item.score, 0);
 
-    for (const interview of interviews) {
-        // ---------- ANSWERS ----------
+    // ---------- AVERAGE ----------
 
-        const answers = await Answer.find({
-            interview: interview._id,
-        });
+    const averageScore = answers.length > 0 ? totalScore / answers.length : 0;
 
-        // ---------- TOTAL SCORE ----------
+    chartData.push({
+      role: interview.role,
 
-        const totalScore = answers.reduce((acc, item) => acc + item.score, 0);
+      date: interview.createdAt.toISOString().split("T")[0],
 
-        // ---------- AVERAGE ----------
+      score: Number(averageScore.toFixed(1)),
+    });
+  }
 
-        const averageScore = answers.length > 0 ? totalScore / answers.length : 0;
-
-        chartData.push({
-            role: interview.role,
-
-            date: interview.createdAt.toISOString().split("T")[0],
-
-            score: Number(averageScore.toFixed(1)),
-        });
-    }
-
-    res.json(chartData);
+  res.json(chartData);
 });
 
 module.exports = {
-    getAnalyticsOverview,
-    getPerformanceChart
+  getAnalyticsOverview,
+  getPerformanceChart,
 };

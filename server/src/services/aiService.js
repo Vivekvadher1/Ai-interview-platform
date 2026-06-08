@@ -1,78 +1,56 @@
-// const {
-//     GoogleGenerativeAI,
-// } = require(
-//     "@google/generative-ai"
-// );
-
-// const genAI =
-//     new GoogleGenerativeAI(
-//         process.env.GEMINI_API_KEY
-//     );
-
-// const model =
-//     genAI.getGenerativeModel({
-//         model: "gemini-2.0-flash",
-//     });
-
-// const generateQuestions =
-//     async ({
-//         role,
-//         experience,
-//         difficulty,
-//         technologies,
-//     }) => {
-
-//         const prompt = `
-// Generate 5 interview questions.
-
-// Role: ${role}
-
-// Experience: ${experience} years
-
-// Difficulty: ${difficulty}
-
-// Technologies:
-// ${technologies.join(",")}
-
-// Include:
-// - technical questions
-// - behavioral questions
-// - coding questions
-
-// Return plain numbered list.
-// `;
-
-//         const result =
-//             await model.generateContent(
-//                 prompt
-//             );
-
-//         const response =
-//             result.response.text();
-
-//         return response;
-//     };
-
-// module.exports = {
-//     generateQuestions,
-// };
-
 // --------------- Groq Cloud -----------------
-
 const client = require("./aiClient");
 
-// ---------------- GENERATE QUESTIONS ----------------
+const getQuestionDistribution = (questionCount) => {
+  switch (questionCount) {
+    case 5:
+      return {
+        technical: 2,
+        coding: 2,
+        behavioral: 1,
+      };
 
+    case 10:
+      return {
+        technical: 4,
+        coding: 4,
+        behavioral: 2,
+      };
+
+    case 15:
+      return {
+        technical: 6,
+        coding: 6,
+        behavioral: 3,
+      };
+
+    default:
+      return {
+        technical: 4,
+        coding: 4,
+        behavioral: 2,
+      };
+  }
+};
+
+// ---------------- GENERATE QUESTIONS ----------------
 const generateQuestions = async ({
   role,
   experience,
   difficulty,
   technologies,
+  questionCount = 10,
 }) => {
+  const distribution = getQuestionDistribution(questionCount);
+
+  console.log({
+    questionCount,distribution
+  })
+
   const prompt = `
 You are a senior FAANG interviewer.
 
-Generate EXACTLY 5 interview questions.
+Generate EXACTLY ${questionCount} interview questions.
 
 Role:
 ${role}
@@ -94,14 +72,14 @@ IMPORTANT RULES:
 4. Questions must feel realistic
 5. Use EXACT distribution:
 
-- 2 Technical questions
-- 2 Coding questions
-- 1 Behavioral question
+- ${distribution.technical} Technical questions
+- ${distribution.coding} Coding questions
+- ${distribution.behavioral} Behavioral questions
 
 QUESTION RULES:
 
 Technical:
-- Ask theory/concept questions
+- Ask theory/concept questionss
 
 Behavioral:
 - Ask teamwork/problem solving questions
@@ -218,8 +196,7 @@ Make sure response contains:
 
     // ---------------- AI RESPONSE ----------------
 
-    const content =
-      response.choices[0].message.content;
+    const content = response.choices[0].message.content;
 
     // ---------------- CLEANUP ----------------
 
@@ -230,167 +207,145 @@ Make sure response contains:
 
     // ---------------- EXTRACT JSON ----------------
 
-    const match =
-      cleanedContent.match(/\[[\s\S]*\]/);
+    const match = cleanedContent.match(/\[[\s\S]*\]/);
 
     if (!match) {
-      throw new Error(
-        "Invalid AI response format"
-      );
+      throw new Error("Invalid AI response format");
     }
 
     const parsedQuestions = JSON.parse(match[0]);
 
-// ---------------- FORCE VALID TYPES ----------------
+    console.log(
+  parsedQuestions.map((q) => ({
+    type: q.type,
+    difficulty: q.difficulty,
+  }))
+);
 
-const technicalQuestions = [];
-const codingQuestions = [];
-const behavioralQuestions = [];
+    // ---------------- FORCE VALID TYPES ----------------
 
-// Separate by type
+    const technicalQuestions = [];
+    const codingQuestions = [];
+    const behavioralQuestions = [];
 
-parsedQuestions.forEach((q) => {
+    // Separate by type
 
-  const type =
-    q.type?.toLowerCase();
+    parsedQuestions.forEach((q) => {
+      const type = q.type?.toLowerCase();
 
-  if (type === "technical") {
-    technicalQuestions.push({
-      ...q,
-      type: "Technical",
+      if (type === "technical") {
+        technicalQuestions.push({
+          ...q,
+          type: "Technical",
+        });
+      } else if (type === "coding") {
+        codingQuestions.push({
+          ...q,
+          type: "Coding",
+        });
+      } else if (type === "behavioral") {
+        behavioralQuestions.push({
+          ...q,
+          type: "Behavioral",
+        });
+      }
     });
-  }
 
-  else if (type === "coding") {
-    codingQuestions.push({
-      ...q,
-      type: "Coding",
-    });
-  }
+    // ---------------- AUTO FILL MISSING TYPES ----------------
 
-  else if (type === "behavioral") {
-    behavioralQuestions.push({
-      ...q,
-      type: "Behavioral",
-    });
-  }
-});
+    // Ensure 2 technical
 
-// ---------------- AUTO FILL MISSING TYPES ----------------
+    while (technicalQuestions.length < distribution.technical) {
+      technicalQuestions.push({
+        question: "Explain JavaScript closures.",
 
-// Ensure 2 technical
+        type: "Technical",
 
-while (technicalQuestions.length < 2) {
-  technicalQuestions.push({
-    question:
-      "Explain JavaScript closures.",
+        difficulty: "Medium",
 
-    type: "Technical",
+        technologies: ["JavaScript"],
 
-    difficulty: "Medium",
+        hints: ["Lexical scope"],
 
-    technologies: ["JavaScript"],
+        expectedAnswer: "Closures allow inner functions to access outer scope.",
+      });
+    }
 
-    hints: [
-      "Lexical scope",
-    ],
+    // Ensure 2 coding
 
-    expectedAnswer:
-      "Closures allow inner functions to access outer scope.",
-  });
-}
+    while (codingQuestions.length < distribution.coding) {
+      codingQuestions.push({
+        question: "Write a function to reverse an array.",
 
-// Ensure 2 coding
+        type: "Coding",
 
-while (codingQuestions.length < 2) {
-  codingQuestions.push({
-    question:
-      "Write a function to reverse an array.",
+        difficulty: "Easy",
 
-    type: "Coding",
+        technologies: ["JavaScript"],
 
-    difficulty: "Easy",
+        hints: ["Use loop or reverse()"],
 
-    technologies: ["JavaScript"],
+        expectedAnswer: "Reverse array efficiently.",
 
-    hints: [
-      "Use loop or reverse()",
-    ],
+        coding: {
+          language: "javascript",
 
-    expectedAnswer:
-      "Reverse array efficiently.",
-
-    coding: {
-      language: "javascript",
-
-      starterCode:
-`function reverseArray(arr) {
+          starterCode: `function reverseArray(arr) {
 
 }`,
 
-      constraints: [
-        "1 <= arr.length <= 1000",
-      ],
+          constraints: ["1 <= arr.length <= 1000"],
 
-      examples: [
-        {
-          input: "[1,2,3]",
-          output: "[3,2,1]",
-          explanation:
-            "Reverse array order.",
+          examples: [
+            {
+              input: "[1,2,3]",
+              output: "[3,2,1]",
+              explanation: "Reverse array order.",
+            },
+          ],
+
+          testCases: [
+            {
+              input: "[1,2,3]",
+              output: "[3,2,1]",
+            },
+          ],
         },
-      ],
+      });
+    }
 
-      testCases: [
-        {
-          input: "[1,2,3]",
-          output: "[3,2,1]",
-        },
-      ],
-    },
-  });
-}
+    // Ensure 1 behavioral
 
-// Ensure 1 behavioral
+    while (behavioralQuestions.length < distribution.behavioral) {
+      behavioralQuestions.push({
+        question: "Tell me about a difficult project challenge you solved.",
 
-while (behavioralQuestions.length < 1) {
-  behavioralQuestions.push({
-    question:
-      "Tell me about a difficult project challenge you solved.",
+        type: "Behavioral",
 
-    type: "Behavioral",
+        difficulty: "Medium",
 
-    difficulty: "Medium",
+        technologies: [],
 
-    technologies: [],
+        hints: ["Use STAR method"],
 
-    hints: [
-      "Use STAR method",
-    ],
+        expectedAnswer:
+          "Candidate should explain challenge, action, and result.",
+      });
+    }
 
-    expectedAnswer:
-      "Candidate should explain challenge, action, and result.",
-  });
-}
+    // ---------------- FINAL STRUCTURE ----------------
 
-// ---------------- FINAL STRUCTURE ----------------
+    const finalQuestions = [
+      ...technicalQuestions.slice(0, distribution.technical),
 
-const finalQuestions = [
-  ...technicalQuestions.slice(0, 2),
+      ...codingQuestions.slice(0, distribution.coding),
 
-  ...codingQuestions.slice(0, 2),
+      ...behavioralQuestions.slice(0, distribution.behavioral),
+    ];
 
-  ...behavioralQuestions.slice(0, 1),
-];
-
-return finalQuestions;
-
+    return finalQuestions;
   } catch (error) {
-
-    console.log(
-      "Question Generation Error:",
-      error.message
-    );
+    console.log("Question Generation Error:", error.message);
 
     return [];
   }

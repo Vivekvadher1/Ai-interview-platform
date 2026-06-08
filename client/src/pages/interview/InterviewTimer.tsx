@@ -2,20 +2,23 @@ import { useEffect, useState } from "react";
 import { GiStopwatch } from "react-icons/gi";
 
 type Props = {
+  interviewId: string;
   onTimeUp: () => void;
 };
 
-const InterviewTimer = ({ onTimeUp }: Props) => {
+const InterviewTimer = ({ interviewId, onTimeUp }: Props) => {
   const [timeLeft, setTimeLeft] = useState(0);
 
   useEffect(() => {
     // ---------------- GET END TIME ----------------
-    const storedEndTime = localStorage.getItem("interviewEndTime");
+        const timerKey = `interviewEndTime_${interviewId}`;
+
+    const storedEndTime = localStorage.getItem(timerKey);
     if (!storedEndTime) return;
 
     const endTime = Number(storedEndTime);
 
-    const interval = setInterval(() => {
+    const updateTimer = () => {
       const remaining = Math.max(
         0,
         Math.floor((endTime - Date.now()) / 1000)
@@ -24,14 +27,19 @@ const InterviewTimer = ({ onTimeUp }: Props) => {
       setTimeLeft(remaining);
 
       if (remaining <= 0) {
-        clearInterval(interval);
         localStorage.removeItem("interviewEndTime");
         onTimeUp();
       }
-    }, 1000);
+    };
+    updateTimer();
+
+     const interval = setInterval(
+      updateTimer, 1000
+     );
 
     return () => clearInterval(interval);
-  }, [onTimeUp]);
+  }, [onTimeUp, interviewId]);
+  
 
   // ---------------- FORMAT ----------------
   const minutes = Math.floor(timeLeft / 60);

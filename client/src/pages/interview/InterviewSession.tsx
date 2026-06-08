@@ -5,25 +5,8 @@ import { submitAnswers } from "../../services/answerService";
 import { showErrorToast, showSuccessToast } from "../../utils/toast";
 import InterviewTimer from "./InterviewTimer";
 import type { Question } from "../../types/question";
+import { SessionStyles } from "../../styles/InterviewStyles";
 
-const styles = {
-  layoutWrapper:
-    "min-h-screen bg-[#040815] text-slate-100 flex flex-col justify-between items-center px-3 py-4 sm:px-4 sm:py-12 select-none relative overflow-x-hidden",
-  glowLeft:
-    "absolute top-0 left-0 -translate-x-1/3 -translate-y-1/3 w-[550px] h-[550px] rounded-full bg-violet-600/5 blur-[140px] pointer-events-none -z-10",
-  glowRight:
-    "absolute bottom-0 right-0 translate-x-1/3 translate-y-1/3 w-[550px] h-[550px] rounded-full bg-fuchsia-600/5 blur-[140px] pointer-events-none -z-10",
-  container:
-    "w-full max-w-4xl relative z-10 flex-1 flex flex-col justify-center",
-  workspaceCard:
-    "bg-gradient-to-br from-[#090f24]/90 via-[#060b1a]/95 to-[#030611] border border-white/[0.06] rounded-[24px] p-4 sm:p-10 shadow-[0_30px_70px_rgba(0,0,0,0.5)] backdrop-blur-2xl relative overflow-hidden mt-3 sm:mt-6",
-  textarea:
-    "w-full rounded-2xl bg-slate-950/60 border border-white/[0.08] p-4 sm:p-5 text-slate-100 placeholder-slate-600 outline-none resize-none transition-all duration-300 font-medium leading-relaxed focus:border-violet-500/50 focus:ring-4 focus:ring-violet-500/10 min-h-[160px] sm:min-h-[220px]",
-  btnSecondary:
-    "flex items-center gap-2 px-4 py-2.5 sm:px-5 sm:py-3.5 rounded-xl font-bold bg-white/[0.02] border border-white/10 text-slate-300 hover:text-white hover:bg-white/[0.05] disabled:opacity-20 disabled:cursor-not-allowed transition-all duration-200 active:scale-[0.98] text-xs sm:text-sm",
-  btnPrimary:
-    "flex items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5 rounded-xl font-bold bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 shadow-xl shadow-purple-500/10 active:scale-[0.98] text-xs sm:text-sm",
-};
 
 const InterviewSession = () => {
   const navigate = useNavigate();
@@ -37,36 +20,73 @@ const InterviewSession = () => {
   const hasSubmittedRef = useRef(false);
   const isFetchingRef = useRef(false);
 
+  const indexKey = `currentQuestionIndex_${id}`;
+  const answerKey = `interviewAnswers_${id}`;
+
   // Persistence Hydration Layers
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(() => {
-    const savedIndex = sessionStorage.getItem("currentQuestionIndex");
+    if (!id) return 0;
+
+    const savedIndex = sessionStorage.getItem(
+      `currentQuestionIndex_${id}`
+    );
+
     return savedIndex ? parseInt(savedIndex, 10) : 0;
   });
 
   const [answers, setAnswers] = useState<string[]>(() => {
-    const savedAnswers = sessionStorage.getItem("interviewAnswers");
+    if (!id) return [];
+
+    const savedAnswers = sessionStorage.getItem(
+      `interviewAnswers_${id}`
+    );
+
     return savedAnswers ? JSON.parse(savedAnswers) : [];
   });
 
   const currentAnswer = answers[currentQuestionIndex] || "";
 
+  const getInterviewDuration = (
+    questionCount: number
+  ) => {
+    switch (questionCount) {
+      case 5:
+        return 10;
+
+      case 10:
+        return 20;
+
+      case 15:
+        return 30;
+
+      default:
+        return 20;
+    }
+  };
+
+  const durationMinutes = getInterviewDuration(questions.length);
+
   // Keep state collections completely synced with sessionStorage
   useEffect(() => {
-    sessionStorage.setItem("currentQuestionIndex", currentQuestionIndex.toString());
-  }, [currentQuestionIndex]);
+    sessionStorage.setItem(indexKey, currentQuestionIndex.toString());
+  }, [currentQuestionIndex, indexKey]);
 
   useEffect(() => {
-    sessionStorage.setItem("interviewAnswers", JSON.stringify(answers));
-  }, [answers]);
+    sessionStorage.setItem(answerKey, JSON.stringify(answers));
+  }, [answers, answerKey]);
 
   // Handle baseline duration assessment setup
   useEffect(() => {
-    const existingEndTime = localStorage.getItem("interviewEndTime");
+    if (loading || questions.length === 0 || !id) return;
+
+    const timerKey = `interviewEndTime_${id}`;
+    const existingEndTime = localStorage.getItem(timerKey);
+
     if (!existingEndTime) {
-      const endTime = Date.now() + 15 * 60 * 1000;
-      localStorage.setItem("interviewEndTime", endTime.toString());
+      const endTime = Date.now() + durationMinutes * 60 * 1000;
+      localStorage.setItem(timerKey, endTime.toString());
     }
-  }, []);
+  }, [durationMinutes, id, loading, questions.length]);
 
   // Central submission handler block
   const executeSubmission = useCallback(
@@ -85,13 +105,17 @@ const InterviewSession = () => {
 
         await submitAnswers(id, formattedAnswers);
 
-        localStorage.removeItem("interviewEndTime");
-        sessionStorage.removeItem("currentQuestionIndex");
-        sessionStorage.removeItem("interviewAnswers");
+        localStorage.removeItem(`interviewEndTime_${id}`);
+        sessionStorage.removeItem(indexKey);
+        sessionStorage.removeItem(answerKey);
+        sessionStorage.removeItem(
+          `${indexKey}_completed`
+        );
 
         showSuccessToast("Interview submitted successfully 🎉");
         navigate(`/interview/result/${id}`, { replace: true });
       } catch (error) {
+
         console.error("Submission operational crash:", error);
         hasSubmittedRef.current = false;
         showErrorToast("Failed to submit interview");
@@ -99,7 +123,7 @@ const InterviewSession = () => {
         setSubmitting(false);
       }
     },
-    [id, navigate]
+    [id, navigate, answerKey, indexKey]
   );
 
   // Primary API Data pipeline fetch loop
@@ -124,36 +148,28 @@ const InterviewSession = () => {
         setQuestions(data);
 
         // Extract fresh reference sets from session configurations
-        const savedIndex = sessionStorage.getItem("currentQuestionIndex");
-        const currentIndex = savedIndex ? parseInt(savedIndex, 10) : 0;
+        const savedIndex = sessionStorage.getItem(indexKey);
 
-        // const cachedAnswers = sessionStorage.getItem("interviewAnswers");
-        // const finalAnswers = cachedAnswers ? JSON.parse(cachedAnswers) : [];
+        const currentIndex = savedIndex
+          ? parseInt(savedIndex, 10)
+          : 0;
 
-        // FIX: Verify if returning out of bounds OR if returning from finishing the last coding question
+        const codingCompleted =
+          sessionStorage.getItem(
+            `${indexKey}_completed`
+          ) === "true";
 
-        // const hasSavedProgress = finalAnswers.length > 0;
-
-        // if (
-        //   hasSavedProgress &&
-        //   (currentIndex >= data.length ||
-        //     (currentIndex === data.length - 1 && data[currentIndex]?.type === "Coding" && finalAnswers[currentIndex]))
-        // ) {
-        //   console.log("♻️ Resuming completed session setup. Executing final commit structure...");
-        //   await executeSubmission(finalAnswers, data);
-        // } else {
-
-        //   // If it's a new test or regular progress checkpoint, safely set index
-        //   // Ensure we don't accidentally exceed bounds
-        //   const validatedIndex = currentIndex >= data.length ? 0 : currentIndex;
-        //   setCurrentQuestionIndex(validatedIndex);
-        // }
-
-        if (currentIndex >= data.length - 1) {
-          setCurrentQuestionIndex(data.length - 1);
-        } else {
-          setCurrentQuestionIndex(currentIndex < 0 ? 0 : currentIndex);
+        if (codingCompleted && currentIndex >= data.length) {
+          executeSubmission(answers, data);
+          return;
         }
+
+        setCurrentQuestionIndex(
+          Math.max(
+            0,
+            Math.min(currentIndex, data.length - 1)
+          )
+        );
 
       } catch (error) {
         console.error("Data pipeline load exception:", error);
@@ -164,7 +180,7 @@ const InterviewSession = () => {
     };
 
     fetchQuestions();
-  }, [id]);
+  }, [id, indexKey, answers, executeSubmission]);
 
   const handleTimeUp = () => {
     if (hasSubmittedRef.current) return;
@@ -245,11 +261,11 @@ const InterviewSession = () => {
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
 
   return (
-    <div className={styles.layoutWrapper}>
-      <div className={styles.glowLeft} />
-      <div className={styles.glowRight} />
+    <div className={SessionStyles.layoutWrapper}>
+      <div className={SessionStyles.glowLeft} />
+      <div className={SessionStyles.glowRight} />
 
-      <div className={styles.container}>
+      <div className={SessionStyles.container}>
         <div className="flex items-center justify-between gap-4 mb-3 sm:mb-6">
           <div>
             <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight">
@@ -289,11 +305,11 @@ const InterviewSession = () => {
           </div>
 
           <div className="md:col-span-2">
-            <InterviewTimer onTimeUp={handleTimeUp} />
+            <InterviewTimer onTimeUp={handleTimeUp} interviewId={id!} />
           </div>
         </div>
 
-        <div className={styles.workspaceCard}>
+        <div className={SessionStyles.workspaceCard}>
           <div className="absolute top-0 left-0 w-32 h-32 bg-purple-500/5 blur-2xl pointer-events-none" />
 
           <span className="inline-flex items-center text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-violet-400 mb-1.5 sm:mb-3">
@@ -318,7 +334,7 @@ const InterviewSession = () => {
               value={currentQuestion.type === "Coding" ? "Coding Solution under development on Workspace..." : currentAnswer}
               onChange={(e) => handleAnswerChange(e.target.value)}
               placeholder={currentQuestion.type === "Coding" ? "Click 'Open Coding Workspace' below to write code..." : "Structure your solution clearly..."}
-              className={`${styles.textarea} disabled:opacity-40 disabled:cursor-not-allowed`}
+              className={`${SessionStyles.textarea} disabled:opacity-40 disabled:cursor-not-allowed`}
             />
 
             <div className="flex justify-between items-center mt-2 sm:mt-3">
@@ -331,8 +347,8 @@ const InterviewSession = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-between mt-5 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
-            <button onClick={handlePreviousQuestion} disabled={submitting} className={styles.btnSecondary}>
+          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 mt-5 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
+            <button onClick={handlePreviousQuestion} disabled={submitting} className={SessionStyles.btnSecondary}>
               <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
               </svg>
@@ -342,7 +358,7 @@ const InterviewSession = () => {
             <button
               onClick={handleNextQuestion}
               disabled={submitting || (currentQuestion.type !== "Coding" && !currentAnswer.trim())}
-              className={styles.btnPrimary}
+              className={SessionStyles.btnPrimary}
             >
               {submitting ? (
                 <>
@@ -358,7 +374,7 @@ const InterviewSession = () => {
                 </>
               ) : currentQuestionIndex === questions.length - 1 ? (
                 <>
-                  <span>Commit Assignment 📝</span>
+                  <span>Commit Assignment</span>
                   <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 002-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                   </svg>
@@ -389,9 +405,9 @@ const InterviewSession = () => {
               </button>
               <button
                 onClick={() => {
-                  localStorage.removeItem("interviewEndTime");
-                  sessionStorage.removeItem("currentQuestionIndex");
-                  sessionStorage.removeItem("interviewAnswers");
+                  localStorage.removeItem(`interviewEndTime_${id}`);
+                  sessionStorage.removeItem(indexKey);
+                  sessionStorage.removeItem(answerKey);
 
                   // 2. Hide the modal visibility layer right away 
                   setShowQuitModal(false);

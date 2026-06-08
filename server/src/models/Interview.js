@@ -40,8 +40,15 @@ const interviewSchema =
 
       technologies: {
         type: [String],
-        default : [],
-      }
+        default: [],
+      },
+
+      questionCount: {
+        type: Number,
+        enum: [5, 10, 15],
+        default: 10,
+        required: true,
+      },
     },
     {
       timestamps: true,

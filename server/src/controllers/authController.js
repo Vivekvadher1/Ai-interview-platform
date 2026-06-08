@@ -1,11 +1,8 @@
 const bcrypt = require("bcryptjs");
-
 const User = require("../models/User");
-
 const asyncHandler = require("../utils/asyncHandler");
 
 // Generate JWT
-
 const generateToken = require("../utils/generateToken");
 
 // --------------- Register User ------------------
@@ -111,6 +108,8 @@ const loginUser = asyncHandler(async (req, res) => {
 const getCurrentUser = asyncHandler(async (req, res) => {
   res.json(req.user);
 });
+
+
 
 module.exports = {
   registerUser,
