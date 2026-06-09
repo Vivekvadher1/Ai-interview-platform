@@ -12,9 +12,17 @@ import {
   submitCodingAnswer,
 } from "../../services/codingService";
 import { workspaceStyles } from "../../styles/WorkspaceStyles";
+import { LANGUAGE_MAP } from "../../constants/languages";
 
-const CodingWorkspace = () => {
+interface CodingWorkspaceProps {
+  practiceMode?: boolean;
+  practiceQuestion?: CodingQuestion;
+}
 
+const CodingWorkspace = ({
+  practiceMode = false,
+  practiceQuestion,
+}: CodingWorkspaceProps) => {
   const { id } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -40,7 +48,7 @@ const CodingWorkspace = () => {
   const timerKey = `interviewEndTime_${sessionInterviewId}`;
   // ---------------- Timer Effect ----------------
   useEffect(() => {
-    if (!sessionInterviewId) return
+    if (!sessionInterviewId) return;
 
     const existingEndTime = localStorage.getItem(timerKey);
 
@@ -52,45 +60,20 @@ const CodingWorkspace = () => {
     }
   }, [sessionInterviewId, timerKey, navigate]);
 
-  // ---------------- FETCH QUESTION ----------------
-
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
-        if (!id) {
-          setQuestionData({
-            _id: "temp-question-id",
-            interview: "temp-interview-id",
-            question: "Two Sum",
-            expectedAnswer:
-              "Find indices of two numbers that add up to target.",
+        if (practiceMode && practiceQuestion) {
+          setQuestionData(practiceQuestion);
 
-            coding: {
-              language: "javascript",
+          setCode(practiceQuestion.coding?.starterCode || "");
 
-              starterCode: `function twoSum(nums, target) {\n\n}`,
+          setLanguage(practiceQuestion.coding?.language || "javascript");
 
-              constraints: [
-                "2 <= nums.length <= 1000",
-                "-10^9 <= nums[i] <= 10^9",
-              ],
-
-              examples: [
-                {
-                  input: "[2,7,11,15], 9",
-                  output: "[0,1]",
-                  explanation: "nums[0] + nums[1] = 9",
-                },
-              ],
-            },
-          });
-
-          setCode(`function twoSum(nums, target) {\n\n}`);
-          setLanguage("javascript");
           return;
         }
 
-        // ---------------- DYNAMIC MODE ----------------
+        if (!id) return;
 
         const data = await getCodingQuestion(id);
 
@@ -105,28 +88,28 @@ const CodingWorkspace = () => {
     };
 
     fetchQuestion();
-  }, [id]);
+  }, [id, practiceMode, practiceQuestion]);
 
   // ---------------- LANGUAGE IDS ----------------
 
-  const getLanguageId = (lang: string) => {
-    switch (lang) {
-      case "javascript":
-        return 63;
+  // const getLanguageId = (lang: string) => {
+  //   switch (lang) {
+  //     case "javascript":
+  //       return 63;
 
-      case "python":
-        return 71;
+  //     case "python":
+  //       return 71;
 
-      case "java":
-        return 62;
+  //     case "java":
+  //       return 62;
 
-      case "cpp":
-        return 54;
+  //     case "cpp":
+  //       return 54;
 
-      default:
-        return 63;
-    }
-  };
+  //     default:
+  //       return 63;
+  //   }
+  // };
 
   // ---------------- RUN CODE ----------------
 
@@ -136,9 +119,12 @@ const CodingWorkspace = () => {
 
       setOutput("Running code...");
 
+      // Lookup directly from your constant map with a fallback
+    const languageId = LANGUAGE_MAP[language.toLowerCase()] || 63;
+
       const result = await runcode({
         source_code: code,
-        language_id: getLanguageId(language),
+        language_id: languageId,
         stdin,
       });
 
@@ -163,6 +149,10 @@ const CodingWorkspace = () => {
   // -------------- Submit Code ---------------
 
   const handleSubmitCode = async () => {
+    if (practiceMode) {
+      showInfoToast("Practice code submitted 🚀");
+      return;
+    }
     if (hasSubmittedRef.current) return;
     hasSubmittedRef.current = true;
     try {
@@ -181,29 +171,16 @@ const CodingWorkspace = () => {
       // Save a placeholder response to answers array for the coding type to keep things aligned
       const savedAnswersStr = sessionStorage.getItem(answerKey);
       if (savedAnswersStr) {
-        
         const structuralAnswers = JSON.parse(savedAnswersStr);
-        
+
         structuralAnswers[fallbackIndex] = code.trim();
-        
-        sessionStorage.setItem(
-          answerKey,
-          JSON.stringify(structuralAnswers),
-        );
+
+        sessionStorage.setItem(answerKey, JSON.stringify(structuralAnswers));
       }
 
-      // Advance the session storage index past this question before navigating back
-      // const nextIndex = fallbackIndex + 1;
-      // sessionStorage.setItem(indexKey, nextIndex.toString());
-      sessionStorage.setItem(
-        `${indexKey}_completed`,
-        "true"
-      );
+      sessionStorage.setItem(`${indexKey}_completed`, "true");
 
-      sessionStorage.setItem(
-        indexKey,
-        (fallbackIndex + 1).toString()
-      );
+      sessionStorage.setItem(indexKey, (fallbackIndex + 1).toString());
 
       showInfoToast("Code Submitted Successfully 🚀");
 
@@ -213,7 +190,6 @@ const CodingWorkspace = () => {
       hasSubmittedRef.current = false;
     }
   };
-
 
   // ---------------- LOADING ----------------
   if (!questionData) {
@@ -302,7 +278,12 @@ const CodingWorkspace = () => {
               Interactive Dev Terminal
             </h2>
             <div className="w-[120px] sm:w-[140px]">
-              <InterviewTimer onTimeUp={handleSubmitCode}   interviewId={sessionInterviewId} />
+              {!practiceMode && (
+                <InterviewTimer
+                  onTimeUp={handleSubmitCode}
+                  interviewId={sessionInterviewId}
+                />
+              )}
             </div>
           </div>
 

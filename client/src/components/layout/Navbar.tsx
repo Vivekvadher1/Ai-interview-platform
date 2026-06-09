@@ -190,6 +190,7 @@ const Navbar = ({ userRole }: NavbarProps) => {
 const MobileItem = ({ icon, label, to, close }: { icon: React.ReactNode; label: string; to: string; close: () => void }) => (
   <NavLink
     to={to}
+    end
     onClick={close}
     className={({ isActive }) => `
       flex items-center gap-4 px-4 py-3 rounded-xl text-sm font-semibold tracking-wide transition-all duration-200

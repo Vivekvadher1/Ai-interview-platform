@@ -5,6 +5,8 @@ import {
   LuSettings2,
   LuShieldCheck,
   LuUsers,
+  LuCodesandbox,
+  LuCodeXml,
 } from "react-icons/lu";
 
 export interface NavigationItem {
@@ -41,17 +43,17 @@ export const candidateNavigation: NavigationItem[] = [
     isAdminOnly: false,
   },
   {
-    icon: <LuSettings2 size={18} />,
+    icon: <LuCodesandbox size={18} />,
     label: "Practice",
     to: "/practice",
     isAdminOnly: false,
   },
-  // {
-  //   icon: <LuSettings2 size={18} />,
-  //   label: "PracticeSession",
-  //   to: "/practice/session",
-  //   isAdminOnly: false,
-  // },
+  {
+    icon: <LuCodeXml   size={18} />,
+    label: "PracticeCoding",
+    to: "/practice/coding",
+    isAdminOnly: false,
+  },
 ];
 
 export const adminNavigation: NavigationItem[] = [

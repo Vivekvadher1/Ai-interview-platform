@@ -207,7 +207,6 @@ const InterviewSession = () => {
 
     if (currentQuestion.type === "Coding") {
 
-      // sessionStorage.setItem("currentQuestionIndex", (currentQuestionIndex + 1).toString());
       navigate(`/coding/${currentQuestion._id}?interviewId=${id}&index=${currentQuestionIndex}`);
       return;
     }

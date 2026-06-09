@@ -39,6 +39,7 @@ const SidebarItem = ({ icon, label, to }: SidebarItemProps) => {
   return (
     <NavLink
       to={to}
+      end
       className={({ isActive }) => `
       group relative flex items-center gap-3.5 px-4 py-3 rounded-xl transition-all duration-200 text-sm font-medium
       ${

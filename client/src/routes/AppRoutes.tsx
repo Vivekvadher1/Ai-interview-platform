@@ -15,12 +15,15 @@ import ProtectedRoute from "./ProtectedRoute";
 import InterviewSession from "../pages/interview/InterviewSession";
 import InterviewResult from "../pages/interview/InterviewResult";
 import PracticeHome from "../pages/practice/PracticeHome";
+import PracticeSession from "../pages/practice/PracticeSession";
+import CodingPracticeHome from "../pages/practice/CodingPracticeHome";
+import CodingPracticeSession from "../pages/practice/CodingPracticeSession";
+import CodingPracticeResult from "../pages/practice/CodingPracticeResult";
 
 import AdminDashboard from "../pages/admin/AdminDashboard";
 import { AdminRouteGuard } from "./AdminRouteGuard";
 import NotFound from "../pages/errors/NotFound";
 import Forbidden from "../pages/errors/Forbidden";
-import PracticeSession from "../pages/practice/PracticeSession";
 
 const AppRoutes = () => {
   return (
@@ -52,9 +55,17 @@ const AppRoutes = () => {
           <Route path="/coding" element={<Coding />} />
           <Route path="/coding/:id" element={<Coding />} />
           <Route path="/settings" element={<Settings />} />
-          <Route path="/practice"  element={<PracticeHome/>} />
-          <Route path="/practice/Session" element={<PracticeSession/>} />
-
+          <Route path="/practice" element={<PracticeHome />} />
+          <Route path="/practice/session" element={<PracticeSession />} />
+          <Route path="/practice/coding" element={<CodingPracticeHome />} />
+          <Route
+            path="/practice/coding-session"
+            element={<CodingPracticeSession />}
+          />
+          <Route
+            path="/practice/coding-result"
+            element={<CodingPracticeResult />}
+          />
           <Route element={<AdminRouteGuard />}>
             <Route
               path="/admin/overview"
