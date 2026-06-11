@@ -10,24 +10,30 @@ export const generateCodingQuestion = async (payload: {
 };
 
 export const evaluateCodingQuestion = async ({
+  question,
+  language,
   code,
   languageId,
   functionName,
-  testCases,
+  hiddenTestCases,
 }: {
+  question: string;
+  language: string;
   code: string;
   languageId: number;
   functionName: string;
-  testCases: {
+  hiddenTestCases: {
     input: string;
     output: string;
   }[];
 }) => {
   const response = await api.post("/practice/coding-evaluate", {
+    question,
+    language,
     code,
     languageId,
     functionName,
-    testCases,
+    hiddenTestCases,
   });
   return response.data;
 };

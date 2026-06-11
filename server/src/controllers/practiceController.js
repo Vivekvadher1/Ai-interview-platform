@@ -5,7 +5,9 @@ const {
 } = require("../services/practiceService");
 const { executeCode } = require("../services/codeExecutionService");
 const asyncHandler = require("../utils/asyncHandler");
+const CodingSubmission = require("../models/CodingSubmission");
 
+// -------------------- Practice Question Generation ------------------------
 const generatePracticeQuestion = asyncHandler(async (req, res) => {
     const { skill, difficulty } = req.body;
 
@@ -25,6 +27,7 @@ const generatePracticeQuestion = asyncHandler(async (req, res) => {
     });
 });
 
+// ----------------- Evaluate Practice Answer -------------------------
 const evaluatePracticeAnswer = asyncHandler(async (req, res) => {
     const { question, answer } = req.body;
 
@@ -44,6 +47,7 @@ const evaluatePracticeAnswer = asyncHandler(async (req, res) => {
     });
 });
 
+// ---------------------- Coding Question Generation ----------------------------------
 const generateCodingPracticeQuestion = asyncHandler(async (req, res) => {
     const { skill, difficulty, language } = req.body;
 
@@ -57,88 +61,217 @@ const generateCodingPracticeQuestion = asyncHandler(async (req, res) => {
         difficulty,
         language,
     });
-    console.dir(question, { depth: null }); // test
+
+    if (!question.hiddenTestCases && question.testCases) {
+        question.hiddenTestCases = question.testCases;
+    }
+
+    if (!question.hiddenTestCases) {
+        question.hiddenTestCases = [];
+    }
+
     res.json(question);
 });
 
+// ------------------------- Evaluate Coding Answer -----------------------------
 const evaluateCodingPractice = asyncHandler(async (req, res) => {
+    const {
+        question,
+        language,
+        code,
+        languageId,
+        hiddenTestCases,
+        functionName,
+    } = req.body;
 
-    try {
+    let passed = 0;
+    const results = [];
+    // const testCases = hiddenTestCases || [];
 
-        console.log("EVALUATE ROUTE HIT");
-        console.log("REQUEST BODY:");
-        console.dir(req.body, { depth: null });
+    console.log("HIDDEN TEST CASES:");
+    console.dir(hiddenTestCases, { depth: null });
 
-        const { code, languageId, testCases, functionName } = req.body;
-
-        let passed = 0;
-        const results = [];
-
-        for (const testCase of testCases) {
-
-            const wrappedCode = `${code} 
-        const result = ${functionName}(${testCase.input});
-        console.log(result);`;
-
-            console.log("Wrapped Code:");
-            console.log(wrappedCode);
-
-            const execution = await executeCode({
-                source_code: wrappedCode,
-                language_id: languageId,
-                stdin: "",
-            });
-
-            const actual =
-                execution.stdout?.trim() || "";
-
-            const expected =
-                testCase.output.trim();
-
-            console.log("Execution Result:");
-            console.dir(execution, { depth: null });
-
-            console.log("Expected:", expected);
-            console.log("Actual:", actual);
-
-            const success = actual === expected;
-
-            if (success) {
-                passed++;
-            }
-
-
-            results.push({
-                input: testCase.input,
-                expected,
-                actual,
-                passed: success,
-            });
+    for (const testCase of hiddenTestCases) {
+        let wrappedCode = "";
+        if (language === "Python") {
+            wrappedCode = `${code}
+result = ${functionName}(${testCase.input})
+print(result)`;
+        } else {
+            wrappedCode = `${code} const result = ${functionName}(${testCase.input});
+            console.log(result);`;
         }
 
-        const total = testCases.length;
+        // ----- test
+        console.log("CURRENT TEST CASE:");
+        console.dir(testCase, { depth: null });
 
-        const score =
-            total > 0
-                ? Math.round((passed / total) * 10)
-                : 0;
+        console.log("OUTPUT TYPE:");
+        console.log(typeof testCase.output);
 
-        res.json({
-            passed,
-            total,
-            score,
-            results
+        const execution = await executeCode({
+            source_code: wrappedCode,
+            language_id: languageId,
+            stdin: "",
         });
-    } catch (error) {
-        console.error("CODING EVALUATION ERROR:");
-        console.error(error);
-        throw new Error("Evalution Fail")
+
+        console.log("WRAPPED CODE:");
+        console.log(wrappedCode);
+
+        console.log("EXECUTION:");
+        console.dir(execution, { depth: null });
+
+        const actual = String(execution.stdout?.trim() || "").trim();
+
+        const expected = String(testCase.output).trim();
+
+        console.log("EXPECTED:", expected);
+        console.log("ACTUAL:", actual);
+
+        const normalize = (value) => String(value).trim().toLowerCase();
+
+        const success = normalize(actual) === normalize(expected);
+
+        if (success) {
+            passed++;
+        }
+
+        results.push({
+            input: testCase.input,
+            expected,
+            actual,
+            passed: success,
+        });
     }
+
+    const total = hiddenTestCases.length;
+
+    const score = total > 0 ? Math.round((passed / total) * 10) : 0;
+
+    let verdict = "Wrong Answer";
+
+    if (passed === total) {
+        verdict = "Accepted";
+    } else if (passed > 0) {
+        verdict = "Partially Accepted";
+    }
+
+    console.log("REQ USER:");
+    console.dir(req.user, { depth: null });
+
+    await CodingSubmission.create({
+        user: req.user._id,
+        question,
+        language,
+        code,
+        score,
+        passed,
+        total,
+        verdict,
+        results,
+    });
+
+    res.json({
+        passed,
+        total,
+        score,
+        results,
+    });
 });
+
+// --------------------------- Coding History ----------------------
+const getcodingHistory = asyncHandler(async (req, res) => {
+    const submission = await CodingSubmission.find({
+        user: req.user._id,
+    })
+        .sort({ createdAt: -1 })
+        .select("question language score passed total verdict createdAt");
+
+    res.json({
+        success: true,
+        submission,
+    });
+});
+
+// -------------------------- Get Submission --------------------
+const getCodingSubmissionById = asyncHandler(async (req, res) => {
+    const submission = await CodingSubmission.findOne({
+        _id: req.params.id,
+        user: req.user._id,
+    });
+
+    if (!submission) {
+        res.status(404);
+        throw new Error("Submission not found");
+    }
+    res.json({
+        success: true,
+        submission
+    });
+});
+
+// ---------------- Coding Analytics ----------------
+
+// const getCodingAnalytics = asyncHandler(async (req, res) => {
+//     const submissions = await CodingSubmission.find({
+//         user: req.user._id,
+//     });
+
+//     const totalSubmissions = submissions.length;
+
+//     const acceptedCount = submissions.filter(
+//         (s) => s.verdict === "Accepted"
+//     ).length;
+
+//     const averageScore =
+//         totalSubmissions > 0
+//             ? (
+//                   submissions.reduce(
+//                       (sum, item) => sum + item.score,
+//                       0
+//                   ) / totalSubmissions
+//               ).toFixed(1)
+//             : 0;
+
+//     const acceptanceRate =
+//         totalSubmissions > 0
+//             ? Math.round(
+//                   (acceptedCount / totalSubmissions) *
+//                       100
+//               )
+//             : 0;
+
+//     const languageCount = {};
+
+//     submissions.forEach((item) => {
+//         languageCount[item.language] =
+//             (languageCount[item.language] || 0) + 1;
+//     });
+
+//     let favoriteLanguage = "N/A";
+//     let max = 0;
+
+//     for (const lang in languageCount) {
+//         if (languageCount[lang] > max) {
+//             max = languageCount[lang];
+//             favoriteLanguage = lang;
+//         }
+//     }
+
+//     res.json({
+//         totalSubmissions,
+//         acceptedCount,
+//         acceptanceRate,
+//         averageScore,
+//         favoriteLanguage,
+//     });
+// });
 
 module.exports = {
     generatePracticeQuestion,
     evaluatePracticeAnswer,
     generateCodingPracticeQuestion,
     evaluateCodingPractice,
+    getcodingHistory,
+    getCodingSubmissionById,
 };

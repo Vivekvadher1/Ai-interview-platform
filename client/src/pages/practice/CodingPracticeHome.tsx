@@ -4,8 +4,19 @@ import { showErrorToast } from "../../utils/toast";
 import { generateCodingQuestion } from "../../services/practiceCodingService";
 import { CodingPracticeHomeStyle } from "../../styles/CodingPracticeHomeStyles";
 
-const skills = ["DSA", "JavaScript", "TypeScript", "Python", "Java"];
+const skills = [
+  "Arrays",
+  "Strings",
+  "Linked Lists",
+  "Stacks",
+  "Queues",
+  "Trees",
+  "Recursion",
+  "Dynamic Programming",
+];
 const difficulties = ["Easy", "Medium", "Hard"];
+const languages = ["JavaScript", "TypeScript", "Python", "Java"];
+
 
 const CodingPracticeHome = () => {
   const navigate = useNavigate();
@@ -36,7 +47,6 @@ const CodingPracticeHome = () => {
     }
   };
 
-  const languages = ["JavaScript", "TypeScript", "Python", "Java"];
 
   return (
     <div className={CodingPracticeHomeStyle.container}>
@@ -90,10 +100,9 @@ const CodingPracticeHome = () => {
                   onClick={() => setLanguage(item)}
                   className={`
                     ${CodingPracticeHomeStyle.baseButton}
-                    ${
-                      language === item
-                        ? CodingPracticeHomeStyle.activeSkillButton
-                        : CodingPracticeHomeStyle.inactiveButton
+                    ${language === item
+                      ? CodingPracticeHomeStyle.activeSkillButton
+                      : CodingPracticeHomeStyle.inactiveButton
                     }
                 `}
                 >

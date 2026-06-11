@@ -3,10 +3,10 @@ const client = require("./aiClient");
 // ---------------- Normal Practice ----------------
 
 const generatePracticeQuestionAI = async ({
-skill,
-difficulty,
+  skill,
+  difficulty,
 }) => {
-const prompt = `
+  const prompt = `
 Generate ONE interview question.
 
 Skill: ${skill}
@@ -25,42 +25,42 @@ Format:
 }
 `;
 
-const response = await client.chat.completions.create({
-model: "llama-3.3-70b-versatile",
-messages: [
-{
-role: "user",
-content: prompt,
-},
-],
-temperature: 0.7,
-});
+  const response = await client.chat.completions.create({
+    model: "llama-3.3-70b-versatile",
+    messages: [
+      {
+        role: "user",
+        content: prompt,
+      },
+    ],
+    temperature: 0.7,
+  });
 
-const content =
-response.choices[0].message.content;
+  const content =
+    response.choices[0].message.content;
 
-const cleaned = content
-.replace(/`json/g, "")
+  const cleaned = content
+    .replace(/`json/g, "")
     .replace(/`/g, "")
-.trim();
+    .trim();
 
-const match = cleaned.match(/{[\s\S]*}/);
+  const match = cleaned.match(/{[\s\S]*}/);
 
-if (!match) {
-throw new Error("Invalid AI response");
-}
+  if (!match) {
+    throw new Error("Invalid AI response");
+  }
 
-return JSON.parse(match[0]);
+  return JSON.parse(match[0]);
 };
 
 // ---------------- Coding Practice ----------------
 
 const generateCodingPracticeQuestionAI = async ({
-skill,
-difficulty,
-language,
+  skill,
+  difficulty,
+  language,
 }) => {
-const prompt = `
+  const prompt = `
 Generate ONE coding interview question.
 
 Skill: ${skill}
@@ -71,12 +71,21 @@ Programming Language: ${language}
 IMPORTANT RULES:
 
 - Generate starter code ONLY in ${language}
-- The starterCode must contain exactly ONE function
-- functionName must exactly match the function in starterCode
-- The solution should RETURN a value
-- The solution should NOT use console.log()
-- Include at least 3 test cases
-- Include at least 1 example
+- Generate realistic interview-style questions
+- Include 1-2 examples visible to the user
+CRITICAL:
+Do NOT return "testCases".
+The JSON property name MUST be:
+"hiddenTestCases"
+Return exactly:
+
+{
+  ...
+  "examples": [],
+  "hiddenTestCases": []
+}
+
+- Examples and hidden test cases MUST be different
 - Return ONLY valid JSON
 - No markdown
 - No explanation
@@ -89,50 +98,59 @@ Format:
   "starterCode": "",
   "functionName": "",
   "difficulty": "${difficulty}",
+
   "examples": [
     {
       "input": "",
       "output": ""
     }
   ],
-  "testCases": [
+
+  "hiddenTestCases": [
     {
       "input": "",
       "output": ""
-    }
+    }                                                          
   ]
 }
 `;
 
-const response = await client.chat.completions.create({
-model: "llama-3.3-70b-versatile",
-messages: [
-{
-role: "user",
-content: prompt,
-},
-],
-temperature: 0.7,
-});
+  const response = await client.chat.completions.create({
+    model: "llama-3.3-70b-versatile",
+    messages: [
+      {
+        role: "user",
+        content: prompt,
+      },
+    ],
+    temperature: 0.7,
+  });
 
-const content =
-response.choices[0].message.content;
+  const content =
+    response.choices[0].message.content;
 
-const cleaned = content
-.replace(/`json/g, "")
+  const cleaned = content
+    .replace(/`json/g, "")
     .replace(/`/g, "")
-.trim();
+    .trim();
 
-const match = cleaned.match(/{[\s\S]*}/);
+  const match = cleaned.match(/{[\s\S]*}/);
 
-if (!match) {
-throw new Error("Invalid AI response");
-}
+  if (!match) {
+    throw new Error("Invalid AI response");
+  }
 
-return JSON.parse(match[0]);
+  const parsed = JSON.parse(match[0]);
+
+  // Backward compatibility
+  if (!parsed.hiddenTestCases && parsed.testCases) {
+    parsed.hiddenTestCases = parsed.testCases
+  }
+
+  return parsed;
 };
 
 module.exports = {
-generatePracticeQuestionAI,
-generateCodingPracticeQuestionAI,
+  generatePracticeQuestionAI,
+  generateCodingPracticeQuestionAI,
 };

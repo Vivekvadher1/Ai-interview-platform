@@ -4,7 +4,6 @@ import { generatePracticeQuestion } from "../../services/practiceService";
 import { showErrorToast } from "../../utils/toast";
 import { PracticeHomeStyles } from "../../styles/PracticeHomeStyles";
 
-
 const popularSkills = [
     "React",
     "Node.js",

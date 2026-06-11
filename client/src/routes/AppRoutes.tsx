@@ -24,6 +24,8 @@ import AdminDashboard from "../pages/admin/AdminDashboard";
 import { AdminRouteGuard } from "./AdminRouteGuard";
 import NotFound from "../pages/errors/NotFound";
 import Forbidden from "../pages/errors/Forbidden";
+import CodingHistory from "../pages/practice/CodingHistory";
+import CodingSubmissionDetails from "../pages/practice/CodingSubmissionDetails";
 
 const AppRoutes = () => {
   return (
@@ -58,6 +60,7 @@ const AppRoutes = () => {
           <Route path="/practice" element={<PracticeHome />} />
           <Route path="/practice/session" element={<PracticeSession />} />
           <Route path="/practice/coding" element={<CodingPracticeHome />} />
+
           <Route
             path="/practice/coding-session"
             element={<CodingPracticeSession />}
@@ -66,6 +69,17 @@ const AppRoutes = () => {
             path="/practice/coding-result"
             element={<CodingPracticeResult />}
           />
+
+          <Route
+            path="/practice/coding-history"
+            element={<CodingHistory />}
+          />
+
+          <Route
+            path="/practice/coding-history/:id"
+            element={<CodingSubmissionDetails />}
+          />
+
           <Route element={<AdminRouteGuard />}>
             <Route
               path="/admin/overview"

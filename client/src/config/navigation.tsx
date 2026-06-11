@@ -7,6 +7,7 @@ import {
   LuUsers,
   LuCodesandbox,
   LuCodeXml,
+  LuClipboardList,
 } from "react-icons/lu";
 
 export interface NavigationItem {
@@ -49,9 +50,15 @@ export const candidateNavigation: NavigationItem[] = [
     isAdminOnly: false,
   },
   {
-    icon: <LuCodeXml   size={18} />,
+    icon: <LuCodeXml size={18} />,
     label: "PracticeCoding",
     to: "/practice/coding",
+    isAdminOnly: false,
+  },
+  {
+    icon: <LuClipboardList size={18} />,
+    label: "History",
+    to: "/practice/coding-history",
     isAdminOnly: false,
   },
 ];
