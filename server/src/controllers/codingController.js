@@ -42,11 +42,8 @@ const submitCodingAnswer = asyncHandler(async (req, res) => {
     interview: interviewId,
     question: questionId,
     answer: code,
-
     language,
-
     output,
-
     type: "Coding",
   });
 

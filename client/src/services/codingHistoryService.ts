@@ -10,7 +10,7 @@ export const getCodingSubmission = async (id: string) => {
     return response.data
 }
 
-// export const getCodingAnalytics = async () => {
-//     const response = await api.get(`/practice/coding-analytics`);
-//     return response.data
-// }
+export const getCodingAnalytics = async () => {
+    const response = await api.get(`/practice/coding-analytics`);
+    return response.data
+}

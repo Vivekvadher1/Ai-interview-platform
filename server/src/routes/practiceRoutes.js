@@ -7,6 +7,7 @@ const {
   evaluateCodingPractice,
   getcodingHistory,
   getCodingSubmissionById,
+  getCodingAnalytics,
 } = require("../controllers/practiceController");
 const router = express.Router();
 
@@ -22,6 +23,6 @@ router.get("/coding-history", protect, getcodingHistory);
 
 router.get("/coding-history/:id", protect, getCodingSubmissionById);
 
-// router.get("/coding-analytics", protect, getCodingAnalytics);
+router.get("/coding-analytics", protect, getCodingAnalytics);
 
 module.exports = router;

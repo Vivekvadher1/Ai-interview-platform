@@ -73,6 +73,54 @@ IMPORTANT RULES:
 - Generate starter code ONLY in ${language}
 - Generate realistic interview-style questions
 - Include 1-2 examples visible to the user
+STARTER CODE RULES:
+
+- NEVER generate a solved implementation.
+- NEVER generate working logic.
+- ONLY generate the function signature and placeholder code.
+- The user must write the solution.
+
+JavaScript example:
+
+function maxSubarraySum(arr) {
+    // Write your solution here
+    return 0;
+}
+
+TypeScript example:
+
+function maxSubarraySum(arr: number[]): number {
+    // Write your solution here
+    return 0;
+}
+
+Python example:
+
+def max_subarray_sum(arr):
+    # Write your solution here
+    return 0
+
+Java example:
+
+public static int maxSubarraySum(int[] arr) {
+    // Write your solution here
+    return 0;
+}
+
+The starterCode must NEVER contain loops, conditionals, algorithm logic, or the actual solution.
+
+For Java:
+- Generate ONLY a static method.
+- Do NOT generate class Solution.
+- Do NOT generate class Main.
+- The method must be public static.
+
+Example:
+
+public static int sumOfArray(int[] arr) {
+    return 0;
+}
+
 CRITICAL:
 Do NOT return "testCases".
 The JSON property name MUST be:
@@ -123,7 +171,7 @@ Format:
         content: prompt,
       },
     ],
-    temperature: 0.7,
+    temperature: 0.4,
   });
 
   const content =

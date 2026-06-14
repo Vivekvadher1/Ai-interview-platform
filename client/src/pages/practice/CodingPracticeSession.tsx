@@ -49,9 +49,9 @@ const CodingPracticeSession = () => {
 
       setOutput(
         result.stdout ||
-          result.stderr ||
-          result.compile_output ||
-          "No output returned.",
+        result.stderr ||
+        result.compile_output ||
+        "No output returned.",
       );
     } catch (error) {
       console.error(error);
@@ -82,6 +82,8 @@ const CodingPracticeSession = () => {
 
       console.log("API RESULT:");
       console.dir(result, { depth: null });
+      console.log("API RESPONSE:");
+      console.log(result);
 
       navigate("/practice/coding-result", {
         state: {

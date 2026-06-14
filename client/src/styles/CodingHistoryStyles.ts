@@ -96,4 +96,13 @@ export const CodingHistoryStyles = {
   mobileScore: "font-bold text-white",
 
   mobileBottom: "flex items-center justify-between mt-4",
+
+  // View Analytics Button
+  analyticsButton:
+    "inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 font-semibold hover:bg-cyan-500/20 transition-all duration-200",
+
+  // Filter
+  filterWrapper: "flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 p-6 border-b border-white/5",
+  filterText: "text-xl font-bold text-white",
+  filterSubtext: "text-sm text-slate-400 mt-1",
 };

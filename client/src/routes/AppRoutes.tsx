@@ -26,6 +26,7 @@ import NotFound from "../pages/errors/NotFound";
 import Forbidden from "../pages/errors/Forbidden";
 import CodingHistory from "../pages/practice/CodingHistory";
 import CodingSubmissionDetails from "../pages/practice/CodingSubmissionDetails";
+import CodingAnalytics from "../pages/practice/CodingAnalytics";
 
 const AppRoutes = () => {
   return (
@@ -78,6 +79,11 @@ const AppRoutes = () => {
           <Route
             path="/practice/coding-history/:id"
             element={<CodingSubmissionDetails />}
+          />
+
+          <Route
+            path="/practice/coding-analytics"
+            element={<CodingAnalytics />}
           />
 
           <Route element={<AdminRouteGuard />}>

@@ -8,6 +8,7 @@ import {
   LuCodesandbox,
   LuCodeXml,
   LuClipboardList,
+  LuChartColumn,
 } from "react-icons/lu";
 
 export interface NavigationItem {
@@ -59,6 +60,12 @@ export const candidateNavigation: NavigationItem[] = [
     icon: <LuClipboardList size={18} />,
     label: "History",
     to: "/practice/coding-history",
+    isAdminOnly: false,
+  },
+  {
+    icon: <LuChartColumn  size={18} />,
+    label: "Coding Analytics",
+    to: "/practice/coding-analytics",
     isAdminOnly: false,
   },
 ];

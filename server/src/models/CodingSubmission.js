@@ -38,6 +38,7 @@ const codingSubmissionSchema = new mongoose.Schema(
             default: 0,
         },
 
+
         verdict: {
             type: String,
             enum: [
@@ -56,6 +57,7 @@ const codingSubmissionSchema = new mongoose.Schema(
                 expected: String,
                 actual: String,
                 passed: Boolean,
+                errorType: String,
             },
         ],
     },
