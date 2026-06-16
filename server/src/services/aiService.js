@@ -44,8 +44,9 @@ const generateQuestions = async ({
   const distribution = getQuestionDistribution(questionCount);
 
   console.log({
-    questionCount,distribution
-  })
+    questionCount,
+    distribution,
+  });
 
   const prompt = `
 You are a senior FAANG interviewer.
@@ -91,6 +92,49 @@ Coding:
 IMPORTANT:
 Coding questions MUST include:
 - starterCode
+
+starterCode MUST contain ONLY function skeletons.
+
+DO NOT provide the solution.
+
+DO NOT implement the algorithm.
+
+Good Example:
+
+"starterCode": {
+  "javascript": "function twoSum(nums, target) { /* Write your code here */ }",
+  "python": "def two_sum(nums, target): pass",
+  "cpp": "vector<int> twoSum(vector<int>& nums, int target) { /* Write your code here */ }"
+}
+
+BAD EXAMPLE:
+
+function findMax(arr) {
+  let max = arr[0];
+  ...
+}
+
+Never provide solved code.
+Only provide starter templates.
+
+IMPORTANT:
+- Python must include pass.
+- C++ must include full function body skeleton.
+
+Example:
+
+"starterCode": {
+  "javascript": "function twoSum(nums, target) { /* Write your code here */ }",
+  "python": "def two_sum(nums, target): pass",
+  "cpp": "vector<int> twoSum(vector<int>& nums, int target) { /* Write your code here */ }"
+}
+
+IMPORTANT:
+- Never return incomplete code.
+- Every function must include opening and closing braces.
+- Python must include pass.
+- C++ must include full function body skeleton.
+
 - constraints
 - examples
 - testCases
@@ -137,8 +181,11 @@ RESPONSE FORMAT:
     "coding": {
       "language": "javascript",
 
-      "starterCode":
-"function twoSum(nums, target) {\\n\\n}",
+"starterCode": {
+  "javascript": "function twoSum(nums, target) { /* Write your code here */ }",
+  "python": "def two_sum(nums, target): pass",
+  "cpp": "vector<int> twoSum(vector<int>& nums, int target) { /* Write your code here */ }"
+}
 
       "constraints": [
         "2 <= nums.length <= 1000",
@@ -175,9 +222,30 @@ ALLOWED TYPES ONLY:
 
 IMPORTANT:
 Make sure response contains:
-- exactly 2 Technical
-- exactly 2 Coding
-- exactly 1 Behavioral
+
+- exactly ${distribution.technical} Technical
+- exactly ${distribution.coding} Coding
+- exactly ${distribution.behavioral} Behavioral
+
+IMPORTANT:
+
+Use SHORT professional function names.
+
+GOOD:
+twoSum
+isPalindrome
+findMax
+findMin
+binarySearch
+parseColor
+validateSelector
+
+BAD:
+findTheMaximumValueInABinarySearchTree
+checkIfAGivenStringIsAPalindrome
+parseACSSColorStringAndReturnItsRGBValues
+
+Function names should be 2-4 words maximum.
 `;
 
   try {
@@ -213,14 +281,31 @@ Make sure response contains:
       throw new Error("Invalid AI response format");
     }
 
+
+    console.log("========== RAW AI RESPONSE ==========");
+    console.log(match[0]);
+    console.log("=====================================");
+
+    // let jsonString = match[0];
+
+    // // Fix multiline starterCode strings returned by AI
+    // jsonString = jsonString.replace(
+    //   /"starterCode"\s*:\s*\{([\s\S]*?)\}/g,
+    //   (block) => {
+    //     return block
+    //       .replace(/\r/g, "")
+    //       .replace(/\n/g, "\\n");
+    //   }
+    // );
+
     const parsedQuestions = JSON.parse(match[0]);
 
     console.log(
-  parsedQuestions.map((q) => ({
-    type: q.type,
-    difficulty: q.difficulty,
-  }))
-);
+      parsedQuestions.map((q) => ({
+        type: q.type,
+        difficulty: q.difficulty,
+      })),
+    );
 
     // ---------------- FORCE VALID TYPES ----------------
 
@@ -290,9 +375,19 @@ Make sure response contains:
         coding: {
           language: "javascript",
 
-          starterCode: `function reverseArray(arr) {
+          starterCode: {
+            javascript: `function reverseArray(arr) {
 
 }`,
+            python: `def reverseArray(arr):
+    pass`,
+            cpp: `#include <vector>
+using namespace std;
+
+vector<int> reverseArray(vector<int>& arr) {
+
+}`,
+          },
 
           constraints: ["1 <= arr.length <= 1000"],
 

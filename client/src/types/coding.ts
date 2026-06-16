@@ -16,7 +16,11 @@ export interface CodingQuestion {
     coding: {
         language: string;
 
-        starterCode: string;
+        starterCode: {
+            javascript: string;
+            python: string;
+            cpp: string;
+        };
 
         constraints: string[];
 

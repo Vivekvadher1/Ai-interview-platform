@@ -68,6 +68,7 @@ export const candidateNavigation: NavigationItem[] = [
     to: "/practice/coding-analytics",
     isAdminOnly: false,
   },
+ 
 ];
 
 export const adminNavigation: NavigationItem[] = [

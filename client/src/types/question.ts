@@ -17,7 +17,11 @@ export interface TestCase {
 export interface CodingQuestionData {
   language: string;
 
-  starterCode: string;
+  starterCode: {
+    javascript: string;
+    python: string;
+    cpp: string;
+  };
 
   functionName?: string;
 

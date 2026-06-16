@@ -60,13 +60,35 @@ const CodingWorkspace = ({
     }
   }, [sessionInterviewId, timerKey, navigate]);
 
+
+  const handleLanguageChange = (newLanguage: string) => {
+    setLanguage(newLanguage);
+
+    const starterCodes = questionData?.coding?.starterCode;
+
+    if (!starterCodes) return;
+
+    switch (newLanguage) {
+      case "python":
+        setCode(starterCodes.python || "");
+        break;
+
+      case "cpp":
+        setCode(starterCodes.cpp || "");
+        break;
+
+      default:
+        setCode(starterCodes.javascript || "");
+    }
+  };
+
   useEffect(() => {
     const fetchQuestion = async () => {
       try {
         if (practiceMode && practiceQuestion) {
           setQuestionData(practiceQuestion);
 
-          setCode(practiceQuestion.coding?.starterCode || "");
+          setCode(practiceQuestion.coding?.starterCode?.javascript || "");
 
           setLanguage(practiceQuestion.coding?.language || "javascript");
 
@@ -79,7 +101,7 @@ const CodingWorkspace = ({
 
         setQuestionData(data);
 
-        setCode(data.coding?.starterCode || "");
+        setCode(data.coding?.starterCode?.javascript || "");
 
         setLanguage(data.coding?.language || "javascript");
       } catch (error) {
@@ -90,26 +112,18 @@ const CodingWorkspace = ({
     fetchQuestion();
   }, [id, practiceMode, practiceQuestion]);
 
-  // ---------------- LANGUAGE IDS ----------------
+  useEffect(() => {
+    if (!questionData) return;
 
-  // const getLanguageId = (lang: string) => {
-  //   switch (lang) {
-  //     case "javascript":
-  //       return 63;
+    console.log("===== CODING QUESTION RECEIVED =====");
+    console.log(questionData);
 
-  //     case "python":
-  //       return 71;
+    console.log("===== STARTER CODE =====");
+    console.log(questionData.coding?.starterCode);
 
-  //     case "java":
-  //       return 62;
-
-  //     case "cpp":
-  //       return 54;
-
-  //     default:
-  //       return 63;
-  //   }
-  // };
+    console.log("===== CURRENT CODE STATE =====");
+    console.log(code);
+  }, [questionData, code]);
 
   // ---------------- RUN CODE ----------------
 
@@ -120,7 +134,12 @@ const CodingWorkspace = ({
       setOutput("Running code...");
 
       // Lookup directly from your constant map with a fallback
-    const languageId = LANGUAGE_MAP[language.toLowerCase()] || 63;
+      const languageId = LANGUAGE_MAP[language.toLowerCase()] || 63;
+
+      console.log({
+        selectedLanguage: language,
+        languageId,
+      });
 
       const result = await runcode({
         source_code: code,
@@ -158,7 +177,6 @@ const CodingWorkspace = ({
     try {
       if (!id || !questionData) return;
 
-      // const sessionInterviewId = targetInterviewId || questionData.interview;
 
       await submitCodingAnswer({
         interviewId: sessionInterviewId,
@@ -290,7 +308,7 @@ const CodingWorkspace = ({
           {/* ENVIRONMENT TOOLBAR */}
           <CodingToolbar
             language={language}
-            setLanguage={setLanguage}
+            setLanguage={handleLanguageChange}
             running={running}
             onRun={handleRunCode}
             onSubmit={handleSubmitCode}

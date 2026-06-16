@@ -1,30 +1,15 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { LuSparkles, LuPlus, LuChevronLeft, LuChevronRight } from "react-icons/lu";
+import { LuSparkles, LuPlus } from "react-icons/lu";
 import { getInterviews, deleteInterview } from "../../services/interviewService";
 import InterviewCard from "../../components/interview/InterviewCard";
 import Button from "../../components/ui/Button";
 import DashboardStat from "../../components/ui/DashboardStat";
 import { getAnalyticsOverview } from "../../services/analyticsService";
 import { dashboardStyles } from "../../styles/DashboardStyles";
-
-// ---------------- INTERFACES ----------------
-interface Interview {
-  _id: string;
-  role: string;
-  difficulty: string;
-  experience: number;
-  technologies: string[];
-  createdAt: string;
-}
-
-interface AnalyticsStats {
-  totalInterviews: number;
-  totalQuestions: number;
-  averageScore: number;
-  bestScore: number;
-}
+import Pagination from "../../common/Pagination";
+import type { AnalyticsStats, Interview } from "../../types/dashboard";
 
 function Dashboard() {
   const [interviews, setInterviews] = useState<Interview[]>([]);
@@ -37,8 +22,6 @@ function Dashboard() {
 
   const [loadingStats, setLoadingStats] = useState<boolean>(true);
   const [loadingInterviews, setLoadingInterviews] = useState<boolean>(true);
-
-  // Pagination Controller States
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const LIMIT = 6;
@@ -249,32 +232,11 @@ function Dashboard() {
 
             {/* TAILWIND DATA PAGINATION PANEL */}
             {totalPages > 1 && (
-              <div className={dashboardStyles.paginationWrapper}>
-                <p className={dashboardStyles.paginationMetrics}>
-                  Page <span className="text-slate-200 font-bold">{currentPage}</span> of{" "}
-                  <span className="text-slate-200 font-bold">{totalPages}</span>
-                </p>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-                    disabled={currentPage === 1}
-                    className={dashboardStyles.paginationBtn}
-                  >
-                    <LuChevronLeft size={16} />
-                    <span>Previous</span>
-                  </button>
-
-                  <button
-                    onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-                    disabled={currentPage === totalPages}
-                    className={dashboardStyles.paginationBtn}
-                  >
-                    <span>Next</span>
-                    <LuChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={setCurrentPage}
+              />
             )}
           </div>
         )}

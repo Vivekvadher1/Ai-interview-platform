@@ -67,9 +67,20 @@ const questionSchema = new mongoose.Schema(
       },
 
       starterCode: {
-        type: String,
-        default: "",
+        javascript: {
+          type: String,
+          default: "",
+        },
+        python: {
+          type: String,
+          default: "",
+        },
+        cpp: {
+          type: String,
+          default: "",
+        },
       },
+
       functionName: {
         type: String,
         default: "",

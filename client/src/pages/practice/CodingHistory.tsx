@@ -102,6 +102,7 @@ const CodingHistory = () => {
               <h2 className={CodingHistoryStyles.statNumber}>
                 {totalSubmissions}
               </h2>
+
               <p className={CodingHistoryStyles.statSubText}>
                 All coding attempts
               </p>
@@ -209,7 +210,7 @@ const CodingHistory = () => {
 
                     <div className={CodingHistoryStyles.score}>
                       {item.score}/10
-                      <div className="text-xs text-slate-500 mt-1">
+                      <div className={CodingHistoryStyles.passedScore}>
                         {item.passed}/{item.total} passed
                       </div>
                     </div>
@@ -285,7 +286,7 @@ const CodingHistory = () => {
                         {item.verdict}
                       </span>
 
-                      <span className="text-slate-400 text-sm">
+                      <span className={CodingHistoryStyles.mobileDate}>
                         {new Date(item.createdAt).toLocaleDateString()}
                       </span>
                     </div>

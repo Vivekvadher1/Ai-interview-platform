@@ -7,12 +7,10 @@ type PaginationProps = {
 };
 
 const paginationStyle = {
-    // Removed massive outer margins and added structural flex centering
     wrapper: "flex items-center justify-center gap-2 sm:gap-4 w-full py-2 px-1",
-    
-    // Smooth transitioning, slightly more compact scaling padding to fit mobile cards safely
+
     buttonWrapper: "inline-flex items-center gap-1.5 px-3 py-2 sm:px-4 sm:py-2 rounded-xl border border-white/10 bg-[#111827] text-slate-300 text-xs sm:text-sm font-medium transition-all duration-200 disabled:opacity-30 disabled:hover:border-white/10 disabled:cursor-not-allowed hover:border-cyan-500/40 hover:text-white select-none cursor-pointer tracking-wide",
-    
+
     text: "text-xs sm:text-sm text-slate-400 font-medium whitespace-nowrap px-1 text-center select-none",
 }
 
