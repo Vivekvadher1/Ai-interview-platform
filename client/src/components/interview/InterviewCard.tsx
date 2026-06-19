@@ -24,7 +24,7 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
   };
 
   return (
-    <div onClick={() => navigate(`/interviews/${id}`)} className={`${styles.cardContainer} group`}>
+    <div onClick={() => navigate(`/interviews/${id}`)} className={styles.cardContainer}>
       {/* BACKGROUND GRAPHIC CONTENT FLOATS */}
       <div className={styles.animatedBg} />
       <div className={styles.gradientBorder} />
@@ -35,38 +35,45 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
 
         {/* TOP META ROW */}
         <div className={styles.metaHeaderRow}>
-          <div className={styles.leftHeaderGroup}>
-            <div className={styles.avatarBox}>💼</div>
-            <div className={styles.textHeaderGroup}>
+          {/* Left Avatar Container */}
+          <div className={styles.avatarBox}>💼</div>
+
+          {/* Right Layout Block */}
+          <div className={styles.rightContentBlock}>
+
+            {/* Split Row: Title on left, badges on right */}
+            <div className={styles.titleBadgeRow}>
               <h2 className={styles.cardTitle}>
                 {role}
               </h2>
-              <p className={styles.cardSubTitle}>
-                {experience} {experience === 1 ? "Year" : "Years"}
-              </p>
+
+              <div className={styles.rightBadgeGroup}>
+                <span className={`${styles.badgeBase} ${currentBadgeStyle}`}>
+                  {difficulty}
+                </span>
+
+                {onDelete && (
+                  <button
+                    onClick={handleInternalDelete}
+                    title="Delete Session"
+                    className={styles.deleteBtn}
+                  >
+                    <MdDelete />
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Difficulty badge scales cleanly on ultra-small displays */}
-          <div className={styles.rightBadgeGroup}>
-            <span className={`${styles.badgeBase} ${currentBadgeStyle}`}>
-              {difficulty}
-            </span>
+            {/* Subtitle Details */}
+            <p className={styles.cardSubTitle}>
+              {experience} {experience === 1 ? "Year" : "Years"}
+            </p>
 
-            {onDelete && (
-              <button
-                onClick={handleInternalDelete}
-                title="Delete Session"
-                className={`${styles.deleteBtn} shrink-0`}
-              >
-                <MdDelete />
-              </button>
-            )}
           </div>
         </div>
 
         {/* INTEGRATED SKILLS FLEX HUB */}
-        <div className="flex flex-wrap gap-1.5 sm:gap-2 min-h-[32px] sm:min-h-[36px]">
+        <div className={styles.skillsFlexHub}>
           {technologies.slice(0, 3).map((tech) => (
             <span key={tech} className={styles.techTag}>
               {tech}
@@ -81,11 +88,11 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
 
         {/* BOTTOM METADATA HUB SECTION */}
         <div className={styles.footerMetadataRow}>
-          <div className="space-y-0.5">
-            <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-500 block">
+          <div className={styles.footerDateGroup}>
+            <span className={styles.footerDateLabel}>
               Session Date
             </span>
-            <span className="text-xs font-semibold text-slate-300 font-mono tracking-tight">
+            <span className={styles.footerDateValue}>
               {new Date(createdAt).toLocaleDateString(undefined, {
                 day: 'numeric',
                 month: 'short',
