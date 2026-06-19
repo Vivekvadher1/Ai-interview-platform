@@ -23,6 +23,21 @@ export const styles = {
     opacity-0 group-hover:opacity-100 group-hover:scale-125
     transition-all duration-700 ease-out
   `,
+
+  // ─── NEW CLEAN STRUCTURAL STYLES MIGRATED FROM INLINE ───
+  metaHeaderRow: "relative flex items-center justify-between gap-4 w-full",
+  leftHeaderGroup: "flex items-center gap-3 sm:gap-4 flex-1 min-w-0 w-0",
+  textHeaderGroup: "min-w-0 flex-1 w-full space-y-0.5",
+  cardTitle: "text-lg sm:text-xl font-bold text-white tracking-tight truncate group-hover:text-violet-100 transition-colors w-full block",
+  cardSubTitle: "text-xs font-medium text-slate-400 tracking-wide mt-0.5",
+  rightBadgeGroup: "flex items-center gap-2.5 shrink-0 ml-auto",
+  badgeBase: "px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-widest backdrop-blur-md transition-all duration-300 shrink-0 select-none",
+  cardContentWrapper: "relative z-20 w-full flex flex-col justify-between h-full space-y-5 sm:space-y-6",
+  footerMetadataRow: "pt-3.5 sm:pt-4 border-t border-white/[0.05] flex items-center justify-between gap-2",
+  footerOpenIndicator: "flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-bold text-violet-400 tracking-tight group-hover:text-fuchsia-400 transition-colors duration-300",
+  footerOpenArrow: "text-sm sm:text-base font-normal transform group-hover:translate-x-1.5 transition-transform duration-300 ease-out",
+  // ────────────────────────────────────────────────────────
+
   // Enhanced glassmorphic container layout for the icon - Scaled for Mobile
   avatarBox: `
     w-10 h-10 sm:w-12 sm:h-12 shrink-0 rounded-xl sm:rounded-2xl flex items-center justify-center text-lg sm:text-xl

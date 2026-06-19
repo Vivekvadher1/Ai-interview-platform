@@ -3,8 +3,8 @@ import { useNavigate, useParams } from "react-router-dom";
 import CodeEditor from "@monaco-editor/react";
 
 import { getCodingSubmission } from "../../services/codingHistoryService";
-import { CodingSubmissionDetailsStyles } from "../../styles/CodingSubmissionDetailsStyles";
 import type { CodingSubmissionDetail } from "../../types/codingHistory";
+import { CodingSubmissionDetailsStyles } from "../../styles/CodingPracticeStyles";
 
 const CodingSubmissionDetails = () => {
     const { id } = useParams();

@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from "react-router-dom";
-import { CodingPracticeResultStyles } from "../../styles/CodingPracticeResultStyles";
 import type { CodingResultState } from "../../types/practiceCoding";
+import { CodingPracticeResultStyles } from "../../styles/CodingPracticeStyles";
 
 const CodingPracticeResult = () => {
   const location = useLocation();
@@ -8,18 +8,8 @@ const CodingPracticeResult = () => {
 
   const state = location.state as CodingResultState;
 
-  const {
-    question,
-    code,
-
-    passed,
-    total,
-    score,
-    results,
-  } = state;
-
   // Safeguard Intermediary State Protection Router
-  if (!question) {
+  if (!state || !state.question) {
     return (
       <div className={CodingPracticeResultStyles.fallbackContainer}>
         <div className="text-center">
@@ -37,20 +27,22 @@ const CodingPracticeResult = () => {
     );
   }
 
-  // Determine pass threshold status color state rules
+  const { question, code, passed, total, score, results } = state;
+
   const runsPassedFully = passed === total;
 
-  // Submission Verdict Banner
+  // Evaluated Verdict Strings Mapping Engine
   const verdict =
     passed === total
       ? "Accepted"
       : passed > 0
-        ? "Partially Accepted"
-        : "Failed";
+      ? "Partially Accepted"
+      : "Failed";
 
   return (
     <div className={CodingPracticeResultStyles.container}>
       <div className={CodingPracticeResultStyles.wrapper}>
+        
         {/* Workspace Dynamic Header */}
         <div className={CodingPracticeResultStyles.headerContainer}>
           <h1 className={CodingPracticeResultStyles.headerTitle}>
@@ -61,24 +53,24 @@ const CodingPracticeResult = () => {
           </p>
         </div>
 
-        {/* Results Metadata Summary Core Dashboard Split */}
+        {/* Results Metadata Summary Core Dashboard Grid */}
         <div className={CodingPracticeResultStyles.summarySplitGrid}>
-          {/* Status Feedback Card */}
+          
+          {/* Status Feedback Context Card */}
           <div className={CodingPracticeResultStyles.cardContainer}>
             <div className={CodingPracticeResultStyles.cardGlowLine} />
-            <div className="text-5xl mb-3 animate-bounce">
-              {passed === total ? "🏆" : "⚡"}
+            <div className="text-5xl mb-3 animate-bounce select-none">
+              {passed === total ? "🏆" : passed > 0 ? "⚡" : "❌"}
             </div>
-            <h2 className={CodingPracticeResultStyles.statusSuccessHeading}>
+            <h2 className={CodingPracticeResultStyles.statusHeading(verdict)}>
               {verdict}
-              {/* {passed === total ? "All Test Cases Passed" : "Partial Solution"} */}
             </h2>
-            <p className={CodingPracticeResultStyles.statusSuccessSubtitle}>
+            <p className={CodingPracticeResultStyles.statusSubtitle}>
               Your solution framework was parsed and evaluated successfully.
             </p>
           </div>
 
-          {/* Metrics Metrics Score Card */}
+          {/* Core Analytics Quantitative Metrics Card */}
           <div className={CodingPracticeResultStyles.cardContainer}>
             <div className={CodingPracticeResultStyles.cardGlowLine} />
             <div className={CodingPracticeResultStyles.scoreMetricDisplay}>
@@ -93,16 +85,16 @@ const CodingPracticeResult = () => {
 
             <div
               className={`
-              ${CodingPracticeResultStyles.casesPillBase}
-              ${runsPassedFully ? CodingPracticeResultStyles.casesPillFullPass : CodingPracticeResultStyles.casesPillPartialPass}
-            `}
+                ${CodingPracticeResultStyles.casesPillBase}
+                ${runsPassedFully ? CodingPracticeResultStyles.casesPillFullPass : CodingPracticeResultStyles.casesPillPartialPass}
+              `}
             >
               Passed {passed} / {total} Test Conditions
             </div>
           </div>
         </div>
 
-        {/* Comprehensive Blueprint Container */}
+        {/* Challenge Prompt Statement Blueprint Block */}
         <div className={CodingPracticeResultStyles.blockPanelCard}>
           <h3 className={CodingPracticeResultStyles.panelHeading}>
             Problem Statement
@@ -114,117 +106,28 @@ const CodingPracticeResult = () => {
           </div>
         </div>
 
-        {/* Test Case Results */}
-        {/* <div className={CodingPracticeResultStyles.blockPanelCard}>
-          <h3 className={CodingPracticeResultStyles.panelHeading}>
-            Test Case Results
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-            {results?.map((test, index) => (
-              <div
-                key={index}
-                className={`
-      rounded-2xl border p-4 transition-all duration-300
-      ${test.passed
-                    ? "border-emerald-500/30 bg-emerald-500/5"
-                    : "border-red-500/30 bg-red-500/5"
-                  }
-    `}
-              >
-                <div className="flex items-center justify-between mb-4 gap-2">
-                  <h4 className="font-semibold text-white ">
-                    Test Case #{index + 1}
-                  </h4>
-
-                  <span
-                    className={`
-          px-2.5 py-1 rounded-full text-[10px] font-bold tracking-wide
-          ${test.passed
-                        ? "bg-emerald-500/20 text-emerald-400"
-                        : "bg-red-500/20 text-red-400"
-                      }
-        `}
-                  >
-                    {test.passed ? "PASSED" : "FAILED"}
-                  </span>
-                </div>
-
-                <div className="space-y-3 text-sm">
-                  <div>
-                    <p className="text-slate-500 text-xs uppercase mb-1">
-                      Input
-                    </p>
-                    <div className="rounded-lg bg-black/20 p-2 text-slate-200 font-mono text-xs break-all">
-                      {test.input}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-slate-500 text-xs uppercase mb-1">
-                      Expected
-                    </p>
-                    <div className="rounded-lg bg-black/20 p-2 text-emerald-400 font-mono text-xs break-all">
-                      {test.expected || "(empty)"}
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-slate-500 text-xs uppercase mb-1">
-                      Actual
-                    </p>
-                    <div
-                      className={`
-            rounded-lg bg-black/20 p-2 font-mono text-xs break-all
-            ${test.passed ? "text-emerald-400" : "text-red-400"}
-          `}
-                    >
-                      {test.actual || "(empty)"}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div> */}
-        
+        {/* Comprehensive Test Assertions Pipeline Results View */}
         <div className={CodingPracticeResultStyles.blockPanelCard}>
           <h3 className={CodingPracticeResultStyles.panelHeading}>
             Hidden Test Evaluation
           </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div className={CodingPracticeResultStyles.assertionsMatrixGrid}>
             {results?.map((test, index) => (
               <div
                 key={index}
-                className={`
-          flex items-center justify-between
-          rounded-xl border px-4 py-3
-
-          ${
-            test.passed
-              ? "border-emerald-500/30 bg-emerald-500/5"
-              : "border-red-500/30 bg-red-500/5"
-          }
-        `}
+                className={CodingPracticeResultStyles.assertionItemRow(test.passed)}
               >
                 <div>
-                  <p className="font-medium text-white">
+                  <p className="font-semibold text-sm text-white">
                     Hidden Test #{index + 1}
                   </p>
-
-                  <p className="text-xs text-slate-400">
+                  <p className="text-[11px] font-bold tracking-wide uppercase text-slate-500 mt-0.5">
                     Internal validation case
                   </p>
                 </div>
 
-                <div
-                  className={`
-            text-sm font-bold
-
-            ${test.passed ? "text-emerald-400" : "text-red-400"}
-          `}
-                >
+                <div className={CodingPracticeResultStyles.assertionBadgeLabel(test.passed)}>
                   {test.passed ? "PASSED" : "FAILED"}
                 </div>
               </div>
@@ -232,7 +135,7 @@ const CodingPracticeResult = () => {
           </div>
         </div>
 
-        {/* Source Text Code Sandbox Container */}
+        {/* Source Code Preservation Repository Sandbox Window */}
         <div className={CodingPracticeResultStyles.blockPanelCard}>
           <h3 className={CodingPracticeResultStyles.panelHeading}>
             Submitted Infrastructure Code
@@ -242,7 +145,7 @@ const CodingPracticeResult = () => {
           </pre>
         </div>
 
-        {/* Context Control Actions Row Footer */}
+        {/* Form Footer Action Layout Core Buttons Block */}
         <div className={CodingPracticeResultStyles.actionsFooterRow}>
           <button
             onClick={() => navigate("/practice/coding")}
@@ -258,6 +161,7 @@ const CodingPracticeResult = () => {
             Back to Editor Workspace
           </button>
         </div>
+
       </div>
     </div>
   );

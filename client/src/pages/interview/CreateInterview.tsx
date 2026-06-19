@@ -81,7 +81,7 @@ const CreateInterview = () => {
           </div>
           <h1 className={CreateInterviewStyles.heading}>
             Create Your{" "}
-            <span className="bg-gradient-to-r from-violet-400 via-fuchsia-400 to-pink-400 bg-clip-text text-transparent">
+            <span className={CreateInterviewStyles.headingGlowText}>
               Dream Interview
             </span>
           </h1>
@@ -99,7 +99,7 @@ const CreateInterview = () => {
             className={CreateInterviewStyles.formContainer}
           >
             {/* Row Grid for Role and Experience */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={CreateInterviewStyles.formRowGrid}>
               <div>
                 <label className={CreateInterviewStyles.label}>
                   <LuBriefcase className="text-violet-400 text-base" />
@@ -171,27 +171,25 @@ const CreateInterview = () => {
                 placeholder="React, Next.js, TailwindCSS, TypeScript"
                 className={CreateInterviewStyles.input}
               />
-              <p className="text-xs text-slate-500 mt-2.5 ml-1 italic">
+              <p className={CreateInterviewStyles.inputHint}>
                 Provide parameters separated via commas for optimal parsing.
               </p>
             </div>
 
+            {/* INTERVIEW LENGTH SELECTION */}
             <div>
               <label className={CreateInterviewStyles.label}>
                 Interview Length
               </label>
-              <div className="grid grid-cols-3 gap-3">
+              <div className={CreateInterviewStyles.lengthGrid}>
                 {[5, 10, 15].map((count) => (
                   <button
                     key={count}
                     type="button"
                     onClick={() => setQuestionCount(count)}
-                    className={` rounded-xl py-3 text-sm font-semibold transition-all
-                        ${questionCount === count
-                        ? "bg-violet-600 text-white"
-                        : "bg-white/[0.03] text-slate-400"
-                      }
-                          `}
+                    className={CreateInterviewStyles.lengthBtn(
+                      questionCount === count,
+                    )}
                   >
                     {count} Questions
                   </button>
@@ -212,14 +210,13 @@ const CreateInterview = () => {
                     <LuArrowRight className="text-lg" />
                   </span>
                 }
-                className="w-full py-4 bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:from-violet-500 hover:to-fuchsia-500 text-white rounded-xl font-bold tracking-wide transition-all shadow-xl shadow-violet-600/15 active:scale-[0.99]"
+                className={CreateInterviewStyles.submitBtn}
               />
             </div>
           </form>
 
           {/* RIGHT: COMPLEMENTARY INFO SIDE PANEL */}
-          {/* Styled with a clean vertical divider layout instead of floating separate cards */}
-          <aside className="relative lg:pl-8 lg:border-l border-white/[0.05] space-y-6 w-full">
+          <aside className={CreateInterviewStyles.asidePanel}>
             <InfoCard
               emoji="🤖"
               title="Tailored Contextual Engine"
@@ -250,15 +247,15 @@ interface InfoCardProps {
 
 const InfoCard = ({ emoji, title, description }: InfoCardProps) => {
   return (
-    <div className="group flex gap-4 items-start rounded-2xl p-4 transition-all duration-300 hover:bg-white/[0.02]">
-      <div className="flex-shrink-0 w-10 h-10 flex items-center justify-center rounded-xl bg-white/[0.03] border border-white/[0.05] text-xl group-hover:scale-110 group-hover:bg-violet-500/10 group-hover:border-violet-500/20 transition-all duration-300">
+    <div className={CreateInterviewStyles.infoCardWrapper}>
+      <div className={CreateInterviewStyles.infoCardIcon}>
         {emoji}
       </div>
       <div className="space-y-1">
-        <h3 className="text-sm font-bold text-slate-200 tracking-wide group-hover:text-white transition-colors">
+        <h3 className={CreateInterviewStyles.infoCardTitle}>
           {title}
         </h3>
-        <p className="text-slate-400 text-xs sm:text-sm leading-relaxed font-normal">
+        <p className={CreateInterviewStyles.infoCardDesc}>
           {description}
         </p>
       </div>

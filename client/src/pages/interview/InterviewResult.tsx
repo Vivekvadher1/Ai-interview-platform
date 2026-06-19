@@ -45,9 +45,9 @@ const InterviewResult = () => {
   // ---------------- LOADING STATE ----------------
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#040815] flex flex-col items-center justify-center text-slate-400 gap-3">
-        <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm font-medium tracking-wide animate-pulse">Compiling performance diagnostics...</span>
+      <div className={ResultsSyles.loaderContainer}>
+        <div className={ResultsSyles.loaderSpinner} />
+        <span className={ResultsSyles.loaderText}>Compiling performance diagnostics...</span>
       </div>
     );
   }
@@ -55,8 +55,8 @@ const InterviewResult = () => {
   // ---------------- ERROR STATE ----------------
   if (error || !results) {
     return (
-      <div className="min-h-screen bg-[#040815] text-slate-400 flex flex-col items-center justify-center font-medium gap-4">
-        <div className="p-4 bg-rose-500/5 border border-rose-500/10 text-rose-400 rounded-2xl max-w-md text-center text-sm">
+      <div className={ResultsSyles.errorContainer}>
+        <div className={ResultsSyles.errorPanel}>
           {error || "No dynamic evaluation dataset discovered for this sequence tracker."}
         </div>
         <button onClick={() => navigate("/dashboard")} className={ResultsSyles.btnSecondary}>
@@ -80,38 +80,40 @@ const InterviewResult = () => {
           transition={{ duration: 0.5 }}
           className={ResultsSyles.glassCard}
         >
-          <div className="absolute top-0 right-0 w-80 h-80 bg-fuchsia-500/[0.03] blur-3xl pointer-events-none" />
+          <div className={ResultsSyles.heroCardMeshGlow} />
 
-          <div className="flex flex-col md:flex-row gap-8 items-center justify-between relative z-10">
-            <div className="text-center md:text-left space-y-4 max-w-2xl">
+          <div className={ResultsSyles.heroCardContentLayout}>
+            <div className={ResultsSyles.heroCardTextGroup}>
               <div className={ResultsSyles.badgeViolet}>
-                <svg className="w-3.5 h-3.5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}><path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+                <svg className="w-3.5 h-3.5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
                 AI Evaluation Complete
               </div>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-none">
+              <h1 className={ResultsSyles.heroCardTitle}>
                 Performance Dashboard
               </h1>
-              <p className="text-sm sm:text-base text-slate-400 leading-relaxed font-medium">
+              <p className={ResultsSyles.heroCardDesc}>
                 Your structured interview framework metrics have been compiled, processed, and graded across four core functional paradigms.
               </p>
 
-              <div className="flex flex-wrap items-center justify-center md:justify-start gap-3 pt-2">
+              <div className={ResultsSyles.heroCardBadgeWrapper}>
                 <span className={performanceInfo.badgeStyle}>{performanceInfo.label}</span>
-                <span className="text-xs font-mono font-bold tracking-wider text-slate-500 uppercase">
+                <span className={ResultsSyles.heroCardMetaReference}>
                   Matrix Reference: ID-{id?.slice(0, 6)}
                 </span>
               </div>
             </div>
 
             {/* VISUAL DIAL METRIC RING */}
-            <div className="relative shrink-0 flex items-center justify-center p-2 rounded-full border border-white/[0.03] bg-white/[0.01]">
-              <div className="w-[180px] h-[180px] sm:w-[200px] sm:h-[200px] rounded-full bg-gradient-to-br from-violet-600 via-purple-600 to-fuchsia-600 p-[3px] flex items-center justify-center shadow-[0_0_50px_rgba(139,92,246,0.15)] animate-fade-in">
-                <div className="w-full h-full rounded-full bg-[#050918] flex flex-col items-center justify-center">
-                  <span className="text-slate-500 text-[11px] font-bold uppercase tracking-widest">Final Score</span>
-                  <span className="text-5xl sm:text-6xl font-black text-white font-mono mt-1 tracking-tighter">
+            <div className={ResultsSyles.dialRingOuterFrame}>
+              <div className={ResultsSyles.dialRingGlowMesh}>
+                <div className={ResultsSyles.dialRingInnerCore}>
+                  <span className={ResultsSyles.dialRingLabel}>Final Score</span>
+                  <span className={ResultsSyles.dialRingScoreValue}>
                     {results.averageScore}
                   </span>
-                  <span className="text-slate-500 text-xs font-semibold mt-1">out of 10</span>
+                  <span className={ResultsSyles.dialRingScoreScale}>out of 10</span>
                 </div>
               </div>
             </div>
@@ -119,17 +121,17 @@ const InterviewResult = () => {
         </motion.div>
 
         {/* HIGH-LEVEL DIAGNOSTIC TELEMETRY */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
+        <div className={ResultsSyles.statsGrid}>
           <StatCard title="Total Evaluation Targets" value={results.totalQuestions} label="Active Questions" variant="violet" />
           <StatCard title="Accumulated Vector" value={results.totalScore} label="Raw Target Score" variant="fuchsia" />
           <StatCard title="Calculated Component" value={`${results.averageScore} / 10`} label="Aggregated Value" variant="emerald" />
         </div>
 
         {/* QUESTIONS & FEEDBACK TIMELINE */}
-        <div className="space-y-6 pt-4">
-          <div className="border-b border-white/[0.04] pb-4">
-            <h2 className="text-xl font-bold text-white tracking-tight">Granular Review Nodes</h2>
-            <p className="text-xs text-slate-500 mt-1">Deep analysis metrics segmented per interview question prompt target.</p>
+        <div className={ResultsSyles.timelineSectionWrapper}>
+          <div className={ResultsSyles.timelineHeaderLayout}>
+            <h2 className={ResultsSyles.timelineSectionTitle}>Granular Review Nodes</h2>
+            <p className={ResultsSyles.timelineSectionDesc}>Deep analysis metrics segmented per interview question prompt target.</p>
           </div>
 
           {results.answers.map((item, index) => (
@@ -140,50 +142,54 @@ const InterviewResult = () => {
               transition={{ delay: index * 0.08 }}
               className={ResultsSyles.glassCard}
             >
-              <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-6 border-b border-white/[0.04]">
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-violet-600/10 border border-violet-500/20 flex items-center justify-center font-mono text-sm font-black text-violet-400 shrink-0 mt-1">
+              <div className={ResultsSyles.nodeQuestionHeader}>
+                <div className={ResultsSyles.nodeQuestionLayout}>
+                  <div className={ResultsSyles.nodeIndexBadge}>
                     {index + 1}
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[11px] font-bold text-violet-400 uppercase tracking-widest block">Evaluation Stream</span>
-                    <h3 className="text-base sm:text-lg font-bold leading-snug text-slate-100">
+                    <span className={ResultsSyles.nodeMetaLabel}>Evaluation Stream</span>
+                    <h3 className={ResultsSyles.nodeQuestionTitle}>
                       {item.question.question}
                     </h3>
                   </div>
                 </div>
 
                 {/* SINGLE QUESTION SCORE INDEX */}
-                <div className={`p-3 rounded-xl border text-center shrink-0 min-w-[100px] ${item.score >= 7
-                    ? "bg-emerald-500/5 border-emerald-500/10 text-emerald-400"
-                    : "bg-amber-500/5 border-amber-500/10 text-amber-400"
-                  }`}>
-                  <span className="block text-[10px] font-bold uppercase tracking-wider opacity-60">Score Scale</span>
-                  <span className="text-2xl font-black font-mono block mt-0.5">{item.score}<span className="text-xs opacity-50 font-normal">/10</span></span>
+                <div className={ResultsSyles.nodeScoreBadge(item.score >= 7)}>
+                  <span className={ResultsSyles.nodeScoreScaleLabel}>Score Scale</span>
+                  <span className={ResultsSyles.nodeScoreValueText}>
+                    {item.score}
+                    <span className={ResultsSyles.nodeScoreSubScale}>/10</span>
+                  </span>
                 </div>
               </div>
 
               {/* USER RESPONSE TERMINAL LOOKUP */}
-              <div className="mt-5 space-y-2">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">Your Recorded Submission</h4>
+              <div className={ResultsSyles.terminalPanelWrapper}>
+                <h4 className={ResultsSyles.terminalPanelLabel}>Your Recorded Submission</h4>
                 <div className={ResultsSyles.innerPanel}>
-                  <p className="whitespace-pre-wrap text-sm sm:text-base font-medium leading-relaxed text-slate-300">{item.answer || "No prompt feedback provided by applicant user context."}</p>
+                  <p className={ResultsSyles.terminalPanelText}>
+                    {item.answer || "No prompt feedback provided by applicant user context."}
+                  </p>
                 </div>
               </div>
 
               {/* SYSTEM AI DIAGNOSTIC MATRIX FEEDBACK */}
-              <div className="mt-5 space-y-2">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider flex items-center gap-1.5">
-                  <svg className="w-3.5 h-3.5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+              <div className={ResultsSyles.terminalPanelWrapper}>
+                <h4 className={ResultsSyles.terminalPanelLabelWithIcon}>
+                  <svg className="w-3.5 h-3.5 text-violet-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
                   Target Artificial Diagnostics
                 </h4>
                 <div className={ResultsSyles.feedbackPanel}>
-                  <p className="text-sm font-medium leading-relaxed text-slate-300">{item.feedback}</p>
+                  <p className={ResultsSyles.terminalPanelText}>{item.feedback}</p>
                 </div>
               </div>
 
               {/* CORE METRICS LABELS HORIZONTAL SPLIT */}
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mt-6">
+              <div className={ResultsSyles.skillCardsSplitGrid}>
                 <SkillCard title="Communication" value={item.communication} />
                 <SkillCard title="Technical Depth" value={item.technicalKnowledge} />
                 <SkillCard title="Problem Vector" value={item.problemSolving} />
@@ -194,14 +200,18 @@ const InterviewResult = () => {
         </div>
 
         {/* BOTTOM GLOBAL ROUTING REDIRECT BUTTON CONSOLE */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4 border-t border-white/[0.04]">
+        <div className={ResultsSyles.routingFooterActionRow}>
           <button onClick={() => navigate("/dashboard")} className={ResultsSyles.btnSecondary}>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
             <span>Back to Dashboard</span>
           </button>
           <button onClick={() => navigate("/interview")} className={ResultsSyles.btnPrimary}>
             <span>Initialize New Evaluation</span>
-            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}><path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" /></svg>
+            <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
           </button>
         </div>
 
@@ -220,19 +230,19 @@ interface StatCardProps {
 
 const StatCard = ({ title, value, label, variant }: StatCardProps) => {
   const colorMap = {
-    violet: "bg-violet-500/10 border-violet-500/20 text-violet-400",
-    fuchsia: "bg-fuchsia-500/10 border-fuchsia-500/20 text-fuchsia-400",
-    emerald: "bg-emerald-500/10 border-emerald-500/20 text-emerald-400",
+    violet: ResultsSyles.statBadgeViolet,
+    fuchsia: ResultsSyles.statBadgeFuchsia,
+    emerald: ResultsSyles.statBadgeEmerald,
   };
 
   return (
-    <div className={ResultsSyles.glassCard.replace("p-6 sm:p-10", "p-6")}>
-      <div className="flex items-center justify-between gap-4">
+    <div className={ResultsSyles.statCardBox}>
+      <div className={ResultsSyles.statCardInnerFlex}>
         <div className="space-y-1">
-          <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">{title}</span>
-          <h2 className="text-3xl font-black font-mono text-white tracking-tight">{value}</h2>
+          <span className={ResultsSyles.statCardLabelTitle}>{title}</span>
+          <h2 className={ResultsSyles.statCardValueText}>{value}</h2>
         </div>
-        <div className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-widest border font-mono ${colorMap[variant]}`}>
+        <div className={`${ResultsSyles.statCardVariantBadgeBase} ${colorMap[variant]}`}>
           {label}
         </div>
       </div>
@@ -247,17 +257,23 @@ interface SkillCardProps {
 }
 
 const SkillCard = ({ title, value }: SkillCardProps) => {
-  // Compute progress bar color metrics contextually
-  const meterColor = value >= 8 ? "bg-emerald-500" : value >= 6 ? "bg-amber-500" : "bg-rose-500";
+  const meterColor = value >= 8
+    ? ResultsSyles.meterColorEmerald
+    : value >= 6
+      ? ResultsSyles.meterColorAmber
+      : ResultsSyles.meterColorRose;
 
   return (
-    <div className="rounded-xl border border-white/[0.04] bg-slate-950/40 p-4 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-slate-400 truncate">{title}</span>
-        <span className="text-xs font-bold font-mono text-slate-200 shrink-0">{value}/10</span>
+    <div className={ResultsSyles.skillCardContainer}>
+      <div className={ResultsSyles.skillCardHeader}>
+        <span className={ResultsSyles.skillCardTitle}>{title}</span>
+        <span className={ResultsSyles.skillCardScoreText}>{value}/10</span>
       </div>
-      <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-white/[0.01]">
-        <div style={{ width: `${value * 10}%` }} className={`h-full rounded-full transition-all duration-500 ${meterColor}`} />
+      <div className={ResultsSyles.skillCardProgressTrack}>
+        <div
+          style={{ width: `${value * 10}%` }}
+          className={`${ResultsSyles.skillCardProgressBar} ${meterColor}`}
+        />
       </div>
     </div>
   );

@@ -12,14 +12,12 @@ interface InterviewCardProps {
   onDelete?: (id: string) => void;
 }
 
-// Strict styling token maps for difficulty indicator tracking
-
 const InterviewCard = ({ id, role, difficulty, experience, technologies, createdAt, onDelete }: InterviewCardProps) => {
   const navigate = useNavigate();
   const currentBadgeStyle = difficultyBadges[difficulty as keyof typeof difficultyBadges] || difficultyBadges.Medium;
 
   const handleInternalDelete = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation(); // Prevents navigate() on the parent component container from triggering
+    e.stopPropagation();
     if (onDelete) {
       onDelete(id);
     }
@@ -33,26 +31,25 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
       <div className={styles.cursorGlow} />
 
       {/* COMPONENT FOREGROUND CONTENT HERO */}
-      <div className="relative z-20 w-full flex flex-col justify-between h-full space-y-5 sm:space-y-6">
+      <div className={styles.cardContentWrapper}>
 
         {/* TOP META ROW */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
+        <div className={styles.metaHeaderRow}>
+          <div className={styles.leftHeaderGroup}>
             <div className={styles.avatarBox}>💼</div>
-            <div className="min-w-0 space-y-0.5 flex-1">
-              <h2 className="text-lg sm:text-xl font-bold text-white tracking-tight truncate group-hover:text-violet-100 transition-colors">
+            <div className={styles.textHeaderGroup}>
+              <h2 className={styles.cardTitle}>
                 {role}
               </h2>
-              <p className="text-xs font-medium text-slate-400 tracking-wide">
+              <p className={styles.cardSubTitle}>
                 {experience} {experience === 1 ? "Year" : "Years"}
               </p>
             </div>
           </div>
 
           {/* Difficulty badge scales cleanly on ultra-small displays */}
-          <div className="flex items-center gap-2 shrink-0">
-
-            <span className={`px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[9px] sm:text-[10px] font-black uppercase tracking-widest backdrop-blur-md transition-all duration-300 shrink-0 ${currentBadgeStyle}`}>
+          <div className={styles.rightBadgeGroup}>
+            <span className={`${styles.badgeBase} ${currentBadgeStyle}`}>
               {difficulty}
             </span>
 
@@ -60,7 +57,7 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
               <button
                 onClick={handleInternalDelete}
                 title="Delete Session"
-                className={styles.deleteBtn}
+                className={`${styles.deleteBtn} shrink-0`}
               >
                 <MdDelete />
               </button>
@@ -83,7 +80,7 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
         </div>
 
         {/* BOTTOM METADATA HUB SECTION */}
-        <div className="pt-3.5 sm:pt-4 border-t border-white/[0.05] flex items-center justify-between gap-2">
+        <div className={styles.footerMetadataRow}>
           <div className="space-y-0.5">
             <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-widest text-slate-500 block">
               Session Date
@@ -97,9 +94,9 @@ const InterviewCard = ({ id, role, difficulty, experience, technologies, created
             </span>
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm font-bold text-violet-400 tracking-tight group-hover:text-fuchsia-400 transition-colors duration-300">
+          <div className={styles.footerOpenIndicator}>
             <span>Open</span>
-            <span className="text-sm sm:text-base font-normal transform group-hover:translate-x-1.5 transition-transform duration-300 ease-out">
+            <span className={styles.footerOpenArrow}>
               <MdDoubleArrow />
             </span>
           </div>

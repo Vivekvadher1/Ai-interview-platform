@@ -11,7 +11,7 @@ interface CodingFiltersProps {
 
 const filterStyles = {
   wrapper:
-   "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto",
+    "flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto",
   select:
     "min-w-[180px] h-11 px-4 rounded-xl bg-slate-900/80 border border-white/10 text-slate-300 text-sm backdrop-blur-md outline-none transition-all duration-200 hover:border-cyan-500/40 focus:border-cyan-500 focus:ring-2 focus:ring-cyan-500/20",
   resetButton:
@@ -37,6 +37,8 @@ const Filters = ({
         <option value="Accepted">Accepted</option>
         <option value="Partially Accepted">Partially Accepted</option>
         <option value="Wrong Answer">Wrong Answer</option>
+        <option value="Runtime Error">Runtime Error</option>
+        <option value="Compilation Error">Compilation Error</option>
       </select>
 
       <select

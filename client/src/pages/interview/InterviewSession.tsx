@@ -7,7 +7,6 @@ import InterviewTimer from "./InterviewTimer";
 import type { Question } from "../../types/question";
 import { SessionStyles } from "../../styles/InterviewStyles";
 
-
 const InterviewSession = () => {
   const navigate = useNavigate();
   const { id } = useParams();
@@ -27,38 +26,27 @@ const InterviewSession = () => {
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState<number>(() => {
     if (!id) return 0;
 
-    const savedIndex = sessionStorage.getItem(
-      `currentQuestionIndex_${id}`
-    );
-
+    const savedIndex = sessionStorage.getItem(`currentQuestionIndex_${id}`);
     return savedIndex ? parseInt(savedIndex, 10) : 0;
   });
 
   const [answers, setAnswers] = useState<string[]>(() => {
     if (!id) return [];
 
-    const savedAnswers = sessionStorage.getItem(
-      `interviewAnswers_${id}`
-    );
-
+    const savedAnswers = sessionStorage.getItem(`interviewAnswers_${id}`);
     return savedAnswers ? JSON.parse(savedAnswers) : [];
   });
 
   const currentAnswer = answers[currentQuestionIndex] || "";
 
-  const getInterviewDuration = (
-    questionCount: number
-  ) => {
+  const getInterviewDuration = (questionCount: number) => {
     switch (questionCount) {
       case 5:
         return 10;
-
       case 10:
         return 20;
-
       case 15:
         return 30;
-
       default:
         return 20;
     }
@@ -108,14 +96,11 @@ const InterviewSession = () => {
         localStorage.removeItem(`interviewEndTime_${id}`);
         sessionStorage.removeItem(indexKey);
         sessionStorage.removeItem(answerKey);
-        sessionStorage.removeItem(
-          `${indexKey}_completed`
-        );
+        sessionStorage.removeItem(`${indexKey}_completed`);
 
         showSuccessToast("Interview submitted successfully 🎉");
         navigate(`/interview/result/${id}`, { replace: true });
       } catch (error) {
-
         console.error("Submission operational crash:", error);
         hasSubmittedRef.current = false;
         showErrorToast("Failed to submit interview");
@@ -149,28 +134,15 @@ const InterviewSession = () => {
 
         // Extract fresh reference sets from session configurations
         const savedIndex = sessionStorage.getItem(indexKey);
-
-        const currentIndex = savedIndex
-          ? parseInt(savedIndex, 10)
-          : 0;
-
-        const codingCompleted =
-          sessionStorage.getItem(
-            `${indexKey}_completed`
-          ) === "true";
+        const currentIndex = savedIndex ? parseInt(savedIndex, 10) : 0;
+        const codingCompleted = sessionStorage.getItem(`${indexKey}_completed`) === "true";
 
         if (codingCompleted && currentIndex >= data.length) {
           executeSubmission(answers, data);
           return;
         }
 
-        setCurrentQuestionIndex(
-          Math.max(
-            0,
-            Math.min(currentIndex, data.length - 1)
-          )
-        );
-
+        setCurrentQuestionIndex(Math.max(0, Math.min(currentIndex, data.length - 1)));
       } catch (error) {
         console.error("Data pipeline load exception:", error);
         showErrorToast("Failed to fetch evaluation layout");
@@ -206,7 +178,6 @@ const InterviewSession = () => {
     }
 
     if (currentQuestion.type === "Coding") {
-
       navigate(`/coding/${currentQuestion._id}?interviewId=${id}&index=${currentQuestionIndex}`);
       return;
     }
@@ -240,21 +211,15 @@ const InterviewSession = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#040815] flex flex-col items-center justify-center text-slate-400 gap-3">
-        <div className="w-10 h-10 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-        <span className="text-sm font-medium tracking-wide animate-pulse">
-          Setting up secure assessment link...
-        </span>
+      <div className={SessionStyles.loaderContainer}>
+        <div className={SessionStyles.loaderSpinner} />
+        <span className={SessionStyles.loaderText}>Setting up secure assessment link...</span>
       </div>
     );
   }
 
   if (!questions.length || !currentQuestion) {
-    return (
-      <div className="min-h-screen bg-[#040815] text-slate-400 flex items-center justify-center font-medium">
-        No active evaluation sequences detected.
-      </div>
-    );
+    return <div className={SessionStyles.emptyContainer}>No active evaluation sequences detected.</div>;
   }
 
   const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
@@ -265,21 +230,13 @@ const InterviewSession = () => {
       <div className={SessionStyles.glowRight} />
 
       <div className={SessionStyles.container}>
-        <div className="flex items-center justify-between gap-4 mb-3 sm:mb-6">
+        <div className={SessionStyles.headerActionRow}>
           <div>
-            <h1 className="text-lg sm:text-2xl font-black text-white tracking-tight">
-              Active Evaluation Matrix
-            </h1>
-            <p className="text-[11px] sm:text-sm text-slate-500 mt-0.5">
-              Maintain system visibility. Do not refresh window.
-            </p>
+            <h1 className={SessionStyles.headerTitle}>Active Evaluation Matrix</h1>
+            <p className={SessionStyles.headerDesc}>Maintain system visibility. Do not refresh window.</p>
           </div>
 
-          <button
-            disabled={submitting}
-            onClick={() => setShowQuitModal(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-400 hover:text-rose-300 bg-rose-500/5 hover:bg-rose-500/10 border border-rose-500/10 hover:border-rose-500/20 rounded-xl transition-all duration-200 disabled:opacity-30"
-          >
+          <button disabled={submitting} onClick={() => setShowQuitModal(true)} className={SessionStyles.quitBtn}>
             <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -287,45 +244,34 @@ const InterviewSession = () => {
           </button>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 sm:gap-4 items-stretch">
-          <div className="md:col-span-1 bg-white/[0.01] border border-white/[0.04] backdrop-blur-md rounded-2xl p-3 sm:p-4 flex flex-col justify-center">
-            <div className="flex justify-between items-end text-[10px] sm:text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2.5">
+        <div className={SessionStyles.metaDiagnosticsGrid}>
+          <div className={SessionStyles.progressPanelCard}>
+            <div className={SessionStyles.progressMetaLabels}>
               <span>Progress Index</span>
-              <span className="text-slate-300 font-mono text-xs sm:text-sm">
+              <span className={SessionStyles.progressValueText}>
                 {currentQuestionIndex + 1}/{questions.length}
               </span>
             </div>
-            <div className="w-full h-1.5 sm:h-2 bg-slate-900 rounded-full overflow-hidden border border-white/[0.02]">
-              <div
-                style={{ width: `${progress}%` }}
-                className="h-full bg-gradient-to-r from-violet-500 to-fuchsia-500 transition-all duration-500"
-              />
+            <div className={SessionStyles.progressBarTrack}>
+              <div style={{ width: `${progress}%` }} className={SessionStyles.progressBarFill} />
             </div>
           </div>
 
-          <div className="md:col-span-2">
-            <InterviewTimer onTimeUp={handleTimeUp} interviewId={id!} />
+          <div className={SessionStyles.timerColumnWrapper}>
+            <InterviewTimer onTimeUp={handleTimeUp} interviewId={id!} variant="standard" />
           </div>
         </div>
 
         <div className={SessionStyles.workspaceCard}>
-          <div className="absolute top-0 left-0 w-32 h-32 bg-purple-500/5 blur-2xl pointer-events-none" />
+          <div className={SessionStyles.workspaceMeshGlow} />
 
-          <span className="inline-flex items-center text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] text-violet-400 mb-1.5 sm:mb-3">
-            Prompt Objective
-          </span>
-          <h2 className="text-base sm:text-xl md:text-2xl font-bold leading-relaxed text-slate-100 line-clamp-4 sm:line-clamp-none">
-            {currentQuestion.question}
-          </h2>
+          <span className={SessionStyles.promptSubLabel}>Prompt Objective</span>
+          <h2 className={SessionStyles.promptQuestionHeading}>{currentQuestion.question}</h2>
 
-          <div className="mt-4 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
-            <div className="flex justify-between items-center mb-2">
-              <label className="block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-500">
-                Your Response Terminal
-              </label>
-              <span className="text-[11px] text-slate-600 font-mono hidden sm:inline">
-                UTF-8 Compiler Active
-              </span>
+          <div className={SessionStyles.terminalSectionWrapper}>
+            <div className={SessionStyles.terminalHeaderLayout}>
+              <label className={SessionStyles.terminalTextareaLabel}>Your Recorded Submission</label>
+              <span className={SessionStyles.terminalCompilerStatus}>UTF-8 Compiler Active</span>
             </div>
 
             <textarea
@@ -336,17 +282,15 @@ const InterviewSession = () => {
               className={`${SessionStyles.textarea} disabled:opacity-40 disabled:cursor-not-allowed`}
             />
 
-            <div className="flex justify-between items-center mt-2 sm:mt-3">
-              <p className="text-[11px] sm:text-xs text-slate-600 font-medium">
-                Shortcuts: <kbd className="bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded font-mono text-slate-400">Ctrl</kbd> + <kbd className="bg-slate-900 border border-slate-800 px-1.5 py-0.5 rounded font-mono text-slate-400">Enter</kbd> to proceed
+            <div className={SessionStyles.terminalFooterMetaRow}>
+              <p className={SessionStyles.terminalShortcutsTip}>
+                Shortcuts: <kbd className={SessionStyles.kbdLabel}>Ctrl</kbd> + <kbd className={SessionStyles.kbdLabel}>Enter</kbd> to proceed
               </p>
-              <span className="text-[11px] sm:text-xs font-mono text-slate-500">
-                {currentAnswer.length} chars
-              </span>
+              <span className={SessionStyles.terminalCharCounter}>{currentAnswer.length} chars</span>
             </div>
           </div>
 
-          <div className="flex flex-col-reverse sm:flex-row items-center justify-between gap-3 mt-5 sm:mt-8 border-t border-white/[0.04] pt-4 sm:pt-6">
+          <div className={SessionStyles.workspaceActionToolbar}>
             <button onClick={handlePreviousQuestion} disabled={submitting} className={SessionStyles.btnSecondary}>
               <svg className="w-3.5 h-3.5 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
@@ -361,7 +305,7 @@ const InterviewSession = () => {
             >
               {submitting ? (
                 <>
-                  <div className="w-3.5 h-3.5 sm:w-4 sm:h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className={SessionStyles.submittingBtnSpinner} />
                   <span>Transmitting...</span>
                 </>
               ) : currentQuestion.type === "Coding" ? (
@@ -392,14 +336,14 @@ const InterviewSession = () => {
       </div>
 
       {showQuitModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-xl">
-          <div className="bg-[#090f24] border border-white/[0.08] rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl relative overflow-hidden">
-            <h3 className="text-lg sm:text-xl font-bold text-white tracking-tight">Abort Active Session?</h3>
-            <p className="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
+        <div className={SessionStyles.modalDimmerOverlay}>
+          <div className={SessionStyles.modalContentBox}>
+            <h3 className={SessionStyles.modalTitleText}>Abort Active Session?</h3>
+            <p className={SessionStyles.modalDescriptionText}>
               Quitting terminates processing sequences. Progress variables cache drops permanently.
             </p>
-            <div className="flex gap-3 mt-5 sm:mt-6">
-              <button onClick={() => setShowQuitModal(false)} className="flex-1 py-2.5 sm:py-3 bg-white/[0.02] hover:bg-white/[0.05] border border-white/10 rounded-xl font-bold text-slate-300 text-xs sm:text-sm transition">
+            <div className={SessionStyles.modalButtonFlexGroup}>
+              <button onClick={() => setShowQuitModal(false)} className={SessionStyles.modalResumeBtn}>
                 Resume
               </button>
               <button
@@ -407,14 +351,10 @@ const InterviewSession = () => {
                   localStorage.removeItem(`interviewEndTime_${id}`);
                   sessionStorage.removeItem(indexKey);
                   sessionStorage.removeItem(answerKey);
-
-                  // 2. Hide the modal visibility layer right away 
                   setShowQuitModal(false);
-
-                  // 3. Clear browser navigation history line and push to main workspace landing page/dashboard
                   navigate("/dashboard", { replace: true });
                 }}
-                className="flex-1 py-2.5 sm:py-3 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-xs sm:text-sm transition shadow-lg"
+                className={SessionStyles.modalDiscardBtn}
               >
                 Discard & Exit
               </button>

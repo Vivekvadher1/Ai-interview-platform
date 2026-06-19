@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import Editor from "@monaco-editor/react";
+import { CodeEditorStyles } from "../../styles/CodingStyles";
 
 type Props = {
   code: string;
@@ -29,7 +30,7 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
   const savedTabSize = Number(localStorage.getItem("tabSize")) || 2;
 
   return (
-    <div className="w-full h-full relative overflow-hidden bg-[#1e1e1e]">
+    <div className={CodeEditorStyles.wrapper}>
       <Editor
         height="100%"
         width="100%"
@@ -51,7 +52,6 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
             top: isMobile ? 12 : 18,
             bottom: isMobile ? 12 : 18,
           },
-          // CRITICAL FOR RESPONSIVENESS: Forces Monaco to redrawn canvas when parent grid container resizes
           automaticLayout: true,
           wordWrap: "on", // Prevents users from having to scroll horizontally on small touch screens
           wrappingIndent: "indent",
@@ -65,9 +65,9 @@ const CodeEditor = ({ code, language, onChange }: Props) => {
           overviewRulerBorder: false,
         }}
         loading={
-          <div className="absolute inset-0 flex items-center justify-center bg-[#1e1e1e] text-slate-400 gap-2.5">
-            <div className="w-4 h-4 border-2 border-violet-500 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs font-mono tracking-wide">Mounting IDE Compiler...</span>
+          <div className={CodeEditorStyles.loadingOverlay}>
+            <div className={CodeEditorStyles.loadingSpinner} />
+            <span className={CodeEditorStyles.loadingText}>Mounting IDE Compiler...</span>
           </div>
         }
       />

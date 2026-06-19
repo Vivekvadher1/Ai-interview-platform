@@ -4,9 +4,18 @@ import CodeEditor from "@monaco-editor/react";
 import { runcode } from "../../services/codeExecutionService";
 import { showErrorToast } from "../../utils/toast";
 import { evaluateCodingQuestion } from "../../services/practiceCodingService";
-import { CodingPracticeSessionStyles } from "../../styles/CodingPracticeSessionStyles";
 import { LANGUAGE_MAP } from "../../constants/languages";
 import type { CodingQuestion } from "../../types/practiceCoding";
+import { CodingPracticeSessionStyles } from "../../styles/CodingPracticeStyles";
+
+const EDITOR_LANGUAGE_MAP: Record<string, string> = {
+  JavaScript: "javascript",
+  TypeScript: "typescript",
+  Python: "python",
+  Java: "java",
+  Cpp: "cpp",
+  C: "c",
+};
 
 const CodingPracticeSession = () => {
   const navigate = useNavigate();
@@ -17,9 +26,8 @@ const CodingPracticeSession = () => {
   const [output, setOutput] = useState("");
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const languageId = LANGUAGE_MAP[question.language] || 63;
 
-  // Guard Clause view for invalid state routers
+  // Safeguard Intermediary State Protection Router
   if (!question) {
     return (
       <div className={CodingPracticeSessionStyles.fallbackContainer}>
@@ -38,6 +46,9 @@ const CodingPracticeSession = () => {
     );
   }
 
+  const languageId = LANGUAGE_MAP[question.language] || 63;
+  const currentDifficulty = question.difficulty.toLowerCase();
+
   const handleRun = async () => {
     try {
       setRunning(true);
@@ -51,10 +62,10 @@ const CodingPracticeSession = () => {
         result.stdout ||
         result.stderr ||
         result.compile_output ||
-        "No output returned.",
+        "No output returned."
       );
     } catch (error) {
-      console.error(error);
+      console.error("Code Sandbox Compiler Runtime Error:", error);
       showErrorToast("Code execution failed");
     } finally {
       setRunning(false);
@@ -65,12 +76,6 @@ const CodingPracticeSession = () => {
     try {
       setSubmitting(true);
 
-      console.log("QUESTION:");
-      console.dir(question);
-
-      console.log("TEST CASES:");
-      console.dir(question.hiddenTestCases);
-
       const result = await evaluateCodingQuestion({
         question: question.question,
         language: question.language,
@@ -79,11 +84,6 @@ const CodingPracticeSession = () => {
         functionName: question.functionName,
         hiddenTestCases: question.hiddenTestCases || [],
       });
-
-      console.log("API RESULT:");
-      console.dir(result, { depth: null });
-      console.log("API RESPONSE:");
-      console.log(result);
 
       navigate("/practice/coding-result", {
         state: {
@@ -97,25 +97,17 @@ const CodingPracticeSession = () => {
         },
       });
     } catch (error) {
-      console.error(error);
+      console.error("Evaluation pipeline termination fault:", error);
       showErrorToast("Failed to evaluate solution");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const editorLanguageMap: Record<string, string> = {
-    JavaScript: "javascript",
-    TypeScript: "typescript",
-    Python: "python",
-    Java: "java",
-    Cpp: "cpp",
-    C: "c",
-  };
-
   return (
     <div className={CodingPracticeSessionStyles.container}>
       <div className={CodingPracticeSessionStyles.wrapper}>
+
         {/* Workspace Dynamic Header */}
         <div className={CodingPracticeSessionStyles.headerRow}>
           <div>
@@ -123,18 +115,20 @@ const CodingPracticeSession = () => {
               Coding Sandbox
             </h1>
             <p className={CodingPracticeSessionStyles.headerSubtitle}>
-              Implement a clean, performant algorithmic function matching the
-              validation parameters.
+              Implement a clean, performant algorithmic function matching the validation parameters.
             </p>
           </div>
           <div className="shrink-0">
             <span
               className={`
-              ${CodingPracticeSessionStyles.difficultyBadgeBase}
-              ${question.difficulty.toLowerCase() === "easy" && CodingPracticeSessionStyles.difficultyEasy}
-              ${question.difficulty.toLowerCase() === "medium" && CodingPracticeSessionStyles.difficultyMedium}
-              ${question.difficulty.toLowerCase() === "hard" && CodingPracticeSessionStyles.difficultyHard}
-            `}
+                ${CodingPracticeSessionStyles.difficultyBadgeBase}
+                ${currentDifficulty === "easy"
+                  ? CodingPracticeSessionStyles.difficultyEasy
+                  : currentDifficulty === "medium"
+                    ? CodingPracticeSessionStyles.difficultyMedium
+                    : CodingPracticeSessionStyles.difficultyHard
+                }
+              `}
             >
               {question.difficulty} Matrix
             </span>
@@ -143,6 +137,7 @@ const CodingPracticeSession = () => {
 
         {/* Master Coding Workspace Grid Split */}
         <div className={CodingPracticeSessionStyles.workspaceGrid}>
+
           {/* Left Column Panel: Instructions & Edge Assertions */}
           <div className={CodingPracticeSessionStyles.panelCard}>
             <h2 className={CodingPracticeSessionStyles.panelHeading}>
@@ -154,7 +149,7 @@ const CodingPracticeSession = () => {
               </p>
             </div>
 
-            {question.examples?.length > 0 && (
+            {question.examples && question.examples.length > 0 && (
               <div className="mt-6 pt-5 border-t border-white/[0.04] w-full">
                 <h3 className={CodingPracticeSessionStyles.subHeading}>
                   Validation Assertions
@@ -165,20 +160,16 @@ const CodingPracticeSession = () => {
                       key={index}
                       className={CodingPracticeSessionStyles.examplePill}
                     >
-                      <div
-                        className={CodingPracticeSessionStyles.exampleInputRow}
-                      >
-                        <span className="text-slate-500 font-bold text-xs uppercase tracking-wider mr-2">
+                      <div className={CodingPracticeSessionStyles.exampleInputRow}>
+                        <span className="text-slate-500 font-bold text-xs uppercase tracking-wider mr-2 select-none">
                           Input:
                         </span>
                         <code className="text-slate-300 font-mono text-xs break-all">
                           {example.input}
                         </code>
                       </div>
-                      <div
-                        className={CodingPracticeSessionStyles.exampleOutputRow}
-                      >
-                        <span className="text-emerald-600 font-bold text-xs uppercase tracking-wider mr-2">
+                      <div className={CodingPracticeSessionStyles.exampleOutputRow}>
+                        <span className="text-emerald-600 font-bold text-xs uppercase tracking-wider mr-2 select-none">
                           Expect:
                         </span>
                         <code className="text-emerald-400 font-mono text-xs break-all">
@@ -193,12 +184,13 @@ const CodingPracticeSession = () => {
           </div>
 
           {/* Right Column Panel: Live Interactive IDE Textarea & Output Terminals */}
-          <div className="flex flex-col gap-4 h-full">
-            {/* Monaco Container with Premium Glowing Boundaries */}
+          <div className="flex flex-col gap-4 h-full w-full">
+
+            {/* Monaco Container with Glowing Boundaries */}
             <div className={CodingPracticeSessionStyles.editorFrame}>
               <CodeEditor
                 height="460px"
-                language={editorLanguageMap[question.language] || "javascript"}
+                language={EDITOR_LANGUAGE_MAP[question.language] || "javascript"}
                 value={code}
                 onChange={(value) => setCode(value || "")}
                 theme="vs-dark"
@@ -208,6 +200,7 @@ const CodingPracticeSession = () => {
                   scrollbar: { vertical: "visible", horizontal: "auto" },
                   lineNumbers: "on",
                   padding: { top: 16, bottom: 16 },
+                  automaticLayout: true,
                 }}
               />
             </div>
@@ -234,26 +227,16 @@ const CodingPracticeSession = () => {
             {/* Standard IO Console Sandbox Terminal Output */}
             <div className={CodingPracticeSessionStyles.terminalContainer}>
               <div className={CodingPracticeSessionStyles.terminalHeader}>
-                <span
-                  className={
-                    CodingPracticeSessionStyles.terminalIndicatorCircle
-                  }
-                />
+                <span className={CodingPracticeSessionStyles.terminalIndicatorCircle} />
                 Stdout Debug Consolidation
               </div>
-              <div
-                className={CodingPracticeSessionStyles.terminalTerminalScreen}
-              >
-                <pre
-                  className={
-                    CodingPracticeSessionStyles.terminalPreformattedText
-                  }
-                >
-                  {output ||
-                    "Terminal ready. Awaiting operational input flag execution loop..."}
+              <div className={CodingPracticeSessionStyles.terminalTerminalScreen}>
+                <pre className={CodingPracticeSessionStyles.terminalPreformattedText}>
+                  {output || "Terminal ready. Awaiting operational input flag execution loop..."}
                 </pre>
               </div>
             </div>
+
           </div>
         </div>
       </div>

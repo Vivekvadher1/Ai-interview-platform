@@ -1,5 +1,8 @@
 const buildWrappedCode = (language, code, functionName, testInput) => {
-  const formattedInput = JSON.stringify(testInput);
+  const formattedInput =
+    typeof testInput === "string"
+      ? testInput
+      : JSON.stringify(testInput);
 
   switch (language) {
     case "Python":
@@ -20,24 +23,23 @@ console.log(result);
 `;
 
     case "Java": {
-      let javaInput = testInput;
-      // Convert [1,2,3] -> new int[]{1,2,3}
+      let javaInput = formattedInput;
+
       if (
-        typeof testInput === "string" &&
-        testInput.startsWith("[") &&
-        testInput.endsWith("]")
+        typeof formattedInput === "string" &&
+        formattedInput.startsWith("[") &&
+        formattedInput.endsWith("]")
       ) {
-        const values = testInput.slice(1, -1);
+        const values = formattedInput.slice(1, -1);
 
         javaInput = `new int[]{${values}}`;
       }
 
       return `
-      public class Main {
+public class Main {
 ${code}
 
     public static void main(String[] args) {
-
         System.out.println(
             ${functionName}(${javaInput})
         );
@@ -47,7 +49,7 @@ ${code}
     }
 
     default:
-      throw new Error(`Unsupported language: ${language}`);
+      throw new Error(`Unsupported language: \${language}`);
   }
 };
 

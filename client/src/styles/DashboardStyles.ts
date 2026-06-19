@@ -12,7 +12,7 @@ export const dashboardStyles = {
   headerGroup: "flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6",
   pageHeading: "text-3xl sm:text-4xl md:text-5xl font-black bg-gradient-to-r from-white via-violet-200 to-fuchsia-300 bg-clip-text text-transparent tracking-tight",
   pageSubheading: "text-slate-400 mt-1.5 sm:mt-3 text-sm sm:text-base md:text-lg",
-  sectionHeading: "text-xl sm:text-2xl font-bold tracking-tight",
+  sectionHeading: "text-xl sm:text-2xl font-bold tracking-tight text-white",
   sectionSubheading: "text-slate-400 mt-0.5 sm:mt-1 text-xs sm:text-sm",
 
   // Layout Grids & Structural Compartments
@@ -23,7 +23,7 @@ export const dashboardStyles = {
   // Promotional Banner Component
   heroBanner: "relative overflow-hidden rounded-[24px] sm:rounded-[32px] border border-white/10 bg-gradient-to-br from-violet-600/15 via-slate-900 to-fuchsia-600/5 p-6 sm:p-8 backdrop-blur-2xl",
   bannerIconFrame: "w-11 h-11 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-violet-500/20 text-white",
-  bannerTitle: "text-2xl sm:text-3xl font-black mt-4 sm:mt-6 tracking-tight",
+ bannerTitle: "text-2xl sm:text-3xl font-black mt-4 sm:mt-6 tracking-tight text-white",
   bannerDescription: "text-slate-300 mt-2 sm:mt-3 text-xs sm:text-sm md:text-base max-w-2xl leading-relaxed",
   bannerButton: "w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:px-6 sm:py-3 rounded-xl sm:rounded-2xl bg-white hover:bg-slate-200 text-slate-900 text-xs sm:text-sm font-bold shadow-lg shadow-white/5 active:scale-[0.98] transition-all duration-200 cursor-pointer",
 

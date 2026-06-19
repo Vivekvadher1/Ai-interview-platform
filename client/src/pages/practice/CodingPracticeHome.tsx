@@ -2,9 +2,9 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { showErrorToast } from "../../utils/toast";
 import { generateCodingQuestion } from "../../services/practiceCodingService";
-import { CodingPracticeHomeStyle } from "../../styles/CodingPracticeHomeStyles";
+import { CodingPracticeHomeStyle } from "../../styles/CodingPracticeStyles";
 
-const skills = [
+const SKILLS = [
   "Arrays",
   "Strings",
   "Linked Lists",
@@ -14,17 +14,16 @@ const skills = [
   "Recursion",
   "Dynamic Programming",
 ];
-const difficulties = ["Easy", "Medium", "Hard"];
-const languages = ["JavaScript", "TypeScript", "Python", "Java"];
-
+const DIFFICULTIES = ["Easy", "Medium", "Hard"];
+const LANGUAGES = ["JavaScript", "TypeScript", "Python", "Java"];
 
 const CodingPracticeHome = () => {
   const navigate = useNavigate();
 
-  const [skill, setSkill] = useState("DSA");
+  const [skill, setSkill] = useState("Arrays");
   const [difficulty, setDifficulty] = useState("Easy");
-  const [loading, setLoading] = useState(false);
   const [language, setLanguage] = useState("JavaScript");
+  const [loading, setLoading] = useState(false);
 
   const handleStart = async () => {
     try {
@@ -40,18 +39,18 @@ const CodingPracticeHome = () => {
         state: response,
       });
     } catch (error) {
-      console.error(error);
+      console.error("Sandbox generation pipeline error:", error);
       showErrorToast("Failed to generate coding question");
     } finally {
       setLoading(false);
     }
   };
 
-
   return (
     <div className={CodingPracticeHomeStyle.container}>
       <div className={CodingPracticeHomeStyle.wrapper}>
-        {/* Header Section */}
+        
+        {/* Header Metadata Block */}
         <div className={CodingPracticeHomeStyle.headerContainer}>
           <h1 className={CodingPracticeHomeStyle.headerTitle}>
             Coding Practice
@@ -61,7 +60,7 @@ const CodingPracticeHome = () => {
           </p>
         </div>
 
-        {/* Setup Card Dashboard */}
+        {/* Configuration Setup Card Dashboard */}
         <div className={CodingPracticeHomeStyle.cardContainer}>
           <div className={CodingPracticeHomeStyle.cardGlowLine} />
 
@@ -71,7 +70,7 @@ const CodingPracticeHome = () => {
               Select Language / Domain
             </label>
             <div className={CodingPracticeHomeStyle.skillsGrid}>
-              {skills.map((item) => (
+              {SKILLS.map((item) => (
                 <button
                   key={item}
                   disabled={loading}
@@ -87,37 +86,35 @@ const CodingPracticeHome = () => {
             </div>
           </div>
 
+          {/* Programming Languages Section */}
           <div className={CodingPracticeHomeStyle.sectionBlock}>
             <label className={CodingPracticeHomeStyle.sectionLabel}>
               Programming Language
             </label>
-
-            <div className={CodingPracticeHomeStyle.skillsGrid}>
-              {languages.map((item) => (
+            <div className={CodingPracticeHomeStyle.languagesGrid}>
+              {LANGUAGES.map((item) => (
                 <button
                   key={item}
                   disabled={loading}
                   onClick={() => setLanguage(item)}
                   className={`
                     ${CodingPracticeHomeStyle.baseButton}
-                    ${language === item
-                      ? CodingPracticeHomeStyle.activeSkillButton
-                      : CodingPracticeHomeStyle.inactiveButton
-                    }
-                `}
+                    ${language === item ? CodingPracticeHomeStyle.activeLanguageButton : CodingPracticeHomeStyle.inactiveButton}
+                  `}
                 >
                   {item}
                 </button>
               ))}
             </div>
           </div>
+
           {/* Difficulty Tier Section */}
           <div className={CodingPracticeHomeStyle.sectionBlock}>
             <label className={CodingPracticeHomeStyle.sectionLabel}>
               Complexity Tier
             </label>
             <div className={CodingPracticeHomeStyle.difficultyGrid}>
-              {difficulties.map((item) => (
+              {DIFFICULTIES.map((item) => (
                 <button
                   key={item}
                   disabled={loading}
@@ -133,7 +130,7 @@ const CodingPracticeHome = () => {
             </div>
           </div>
 
-          {/* Core Action Trigger Submit Button */}
+          {/* Core Action Trigger Call To Action */}
           <div className={CodingPracticeHomeStyle.actionButtonWrapper}>
             {loading && (
               <div className={CodingPracticeHomeStyle.actionButtonGlowPulse} />
@@ -144,9 +141,9 @@ const CodingPracticeHome = () => {
               className={CodingPracticeHomeStyle.actionButton}
             >
               {loading ? (
-                <span className="flex items-center justify-center gap-2">
+                <span className={CodingPracticeHomeStyle.loadingSpinnerWrapper}>
                   <svg
-                    className="animate-spin h-5 w-5 text-white"
+                    className={CodingPracticeHomeStyle.loadingSpinnerIcon}
                     fill="none"
                     viewBox="0 0 24 24"
                   >
@@ -171,6 +168,7 @@ const CodingPracticeHome = () => {
               )}
             </button>
           </div>
+
         </div>
       </div>
     </div>

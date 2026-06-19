@@ -300,6 +300,7 @@ const CodingWorkspace = ({
                 <InterviewTimer
                   onTimeUp={handleSubmitCode}
                   interviewId={sessionInterviewId}
+                  variant="compact"
                 />
               )}
             </div>
